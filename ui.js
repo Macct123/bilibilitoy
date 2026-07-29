@@ -2009,26 +2009,63 @@ class UI {
 
         const config = (typeof GAME_MODES !== 'undefined' && GAME_MODES[mode]) ? GAME_MODES[mode] : null;
         modeName.textContent = config?.name || '经典模式';
-        modeDesc.textContent = '正在加载游戏资源...';
         progressBar.style.width = '0%';
         screen.classList.remove('hidden');
         screen.style.display = 'flex';
 
-        // 点击模式卡片即视为用户交互，可启动音频
         if (typeof gameAudio !== 'undefined') {
             gameAudio.playBGM();
         }
 
+        // 趣味加载台词（随进度切换，不重复）
+        const loadingLines = [
+            '正在擦拭秤砣上的铁锈...',
+            '正在给华强挑生瓜蛋子...',
+            '正在把城管引到隔壁街...',
+            '正在往西瓜上喷水装新鲜...',
+            '正在研究今日市场行情...',
+            '正在默背讨价还价口诀...',
+            '正在擦亮招牌准备接客...',
+            '正在把大瓜摆到最显眼位置...',
+            '滴滴滴——吸铁石充电中...',
+            '正在给黑美人瓜打蜡抛光...',
+            '正在确认今天的特殊顾客名单...',
+            '正在打电话催供货商送8424...',
+            '正在给掌柜倒杯茶提神...',
+        ];
+
+        // 每日贴士轮播
+        const tipText = this.el['loading-tip-text'];
+        const tips = (typeof DAILY_TIPS !== 'undefined' && DAILY_TIPS.length) ? DAILY_TIPS : [];
+        let tipIndex = 0;
+        if (tipText && tips.length) {
+            tipText.textContent = tips[0];
+        }
+        const tipInterval = tips.length > 1 ? setInterval(() => {
+            tipIndex = (tipIndex + 1) % tips.length;
+            if (tipText) tipText.textContent = tips[tipIndex];
+        }, 3500) : null;
+
         // 真实加载：预加载所有顾客图片
         const imageTasks = this._collectAllImageTasks();
         const totalImages = imageTasks.length;
+        const customerCount = Math.floor(totalImages / 2);
         let loadedCount = 0;
+        let lastLineIndex = -1;
 
         const onImageLoaded = () => {
             loadedCount++;
             const progress = Math.round((loadedCount / totalImages) * 100);
             progressBar.style.width = `${progress}%`;
-            modeDesc.textContent = `正在加载游戏资源... ${progress}%`;
+
+            // 选一句不重复的趣味台词
+            let lineIndex;
+            do {
+                lineIndex = Math.floor(Math.random() * loadingLines.length);
+            } while (lineIndex === lastLineIndex && loadingLines.length > 1);
+            lastLineIndex = lineIndex;
+
+            modeDesc.textContent = loadingLines[lineIndex];
         };
 
         const loadPromises = imageTasks.map(task => {
@@ -2037,15 +2074,15 @@ class UI {
         });
 
         Promise.all(loadPromises).then(() => {
-            // 确保进度条到100%
+            if (tipInterval) clearInterval(tipInterval);
             progressBar.style.width = '100%';
-            modeDesc.textContent = '加载完成！';
+            modeDesc.textContent = `${customerCount} 位顾客已就位，准备出摊！`;
             
             setTimeout(() => {
                 screen.classList.add('hidden');
                 setTimeout(() => { screen.style.display = 'none'; }, 400);
                 this._enterGameMode(mode);
-            }, 300);
+            }, 800);
         });
     }
 

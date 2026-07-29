@@ -313,9 +313,13 @@ class UI {
 
     _preloadSingleImage(cacheKey, url, type) {
         return new Promise((resolve) => {
+            // 如果已缓存且加载完成，直接返回
             if (this.customerImageCache && this.customerImageCache[cacheKey]) {
-                resolve(true);
-                return;
+                const cached = this.customerImageCache[cacheKey];
+                if (cached.complete && cached.naturalWidth > 0) {
+                    resolve(true);
+                    return;
+                }
             }
             const img = new Image();
             let loaded = false;
@@ -324,13 +328,16 @@ class UI {
                 loaded = true;
                 if (!this._imageLoadStatus) this._imageLoadStatus = {};
                 this._imageLoadStatus[cacheKey] = success ? 'loaded' : 'failed';
+                // 只在加载成功后才放入缓存
+                if (success) {
+                    if (!this.customerImageCache) this.customerImageCache = {};
+                    this.customerImageCache[cacheKey] = img;
+                }
                 resolve(success);
             };
             img.onload = () => finish(true);
             img.onerror = () => finish(false);
             img.src = url;
-            if (!this.customerImageCache) this.customerImageCache = {};
-            this.customerImageCache[cacheKey] = img;
         });
     }
 
@@ -760,41 +767,60 @@ class UI {
         }
 
         const imgEl = this.el['actor-img'];
-        imgEl.classList.remove('loaded');
-        imgEl.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-        fallback.style.display = 'flex';
-        fallback.style.opacity = '1';
 
-        let loadFinished = false;
-        const finishLoad = () => {
-            if (loadFinished) return;
-            loadFinished = true;
-            imgEl.classList.add('loaded');
+        // 检查图片是否已预加载到缓存
+        const cachedImg = this.customerImageCache && this.customerImageCache[customer.id];
+        const isCached = cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0;
+
+        if (isCached) {
+            // 缓存命中：直接显示，跳过CSS fade过渡，不闪兜底
             fallback.style.display = 'none';
             fallback.style.opacity = '0';
-        };
-        const onError = () => {
-            if (loadFinished) return;
-            if (customer.avatarUrl && imgEl.src !== customer.avatarUrl) {
-                imgEl.src = customer.avatarUrl;
-                return;
-            }
-            loadFinished = true;
+            imgEl.style.transition = 'none';
             imgEl.classList.remove('loaded');
+            imgEl.src = customer.imageUrl;
+            // 强制回流后恢复transition并添加loaded
+            void imgEl.offsetWidth;
+            imgEl.classList.add('loaded');
+            imgEl.style.transition = '';
+        } else {
+            imgEl.classList.remove('loaded');
+            // 未缓存：显示兜底，等待图片加载
+            imgEl.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
             fallback.style.display = 'flex';
             fallback.style.opacity = '1';
-        };
 
-        imgEl.onload = finishLoad;
-        imgEl.onerror = onError;
-        const timeoutId = setTimeout(() => {
-            if (!loadFinished) onError();
-        }, 15000);
-        if (customer.imageUrl) {
-            imgEl.src = customer.imageUrl;
-        } else {
-            clearTimeout(timeoutId);
-            onError();
+            let loadFinished = false;
+            const finishLoad = () => {
+                if (loadFinished) return;
+                loadFinished = true;
+                imgEl.classList.add('loaded');
+                fallback.style.display = 'none';
+                fallback.style.opacity = '0';
+            };
+            const onError = () => {
+                if (loadFinished) return;
+                if (customer.avatarUrl && imgEl.src !== customer.avatarUrl) {
+                    imgEl.src = customer.avatarUrl;
+                    return;
+                }
+                loadFinished = true;
+                imgEl.classList.remove('loaded');
+                fallback.style.display = 'flex';
+                fallback.style.opacity = '1';
+            };
+
+            imgEl.onload = finishLoad;
+            imgEl.onerror = onError;
+            const timeoutId = setTimeout(() => {
+                if (!loadFinished) onError();
+            }, 15000);
+            if (customer.imageUrl) {
+                imgEl.src = customer.imageUrl;
+            } else {
+                clearTimeout(timeoutId);
+                onError();
+            }
         }
 
         // 预加载下一位顾客的图片
@@ -1736,27 +1762,39 @@ class UI {
             div.title = customer.name;
 
             if (avatarUrl) {
+                // 检查缓存
+                const avatarCacheKey = customer.avatarUrl ? customer.id + '_avatar' : customer.id;
+                const cachedImg = this.customerImageCache && this.customerImageCache[avatarCacheKey];
+                const isCached = cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0;
+
                 const img = document.createElement('img');
                 img.src = avatarUrl;
                 img.alt = customer.name;
-                let avatarLoaded = false;
-                const avatarTimeoutId = setTimeout(() => {
-                    if (!avatarLoaded) {
+
+                if (isCached) {
+                    // 缓存命中：立即显示
+                    div.classList.add('loaded');
+                    div.appendChild(img);
+                } else {
+                    let avatarLoaded = false;
+                    const avatarTimeoutId = setTimeout(() => {
+                        if (!avatarLoaded) {
+                            div.innerHTML = fallbackHtml;
+                            div.classList.add('loaded');
+                        }
+                    }, 15000);
+                    img.onload = () => {
+                        avatarLoaded = true;
+                        clearTimeout(avatarTimeoutId);
+                        div.classList.add('loaded');
+                    };
+                    img.onerror = () => {
+                        clearTimeout(avatarTimeoutId);
                         div.innerHTML = fallbackHtml;
                         div.classList.add('loaded');
-                    }
-                }, 15000);
-                img.onload = () => {
-                    avatarLoaded = true;
-                    clearTimeout(avatarTimeoutId);
-                    div.classList.add('loaded');
-                };
-                img.onerror = () => {
-                    clearTimeout(avatarTimeoutId);
-                    div.innerHTML = fallbackHtml;
-                    div.classList.add('loaded');
-                };
-                div.appendChild(img);
+                    };
+                    div.appendChild(img);
+                }
             } else {
                 // 无图片URL，直接显示渐变色兜底头像
                 div.innerHTML = fallbackHtml;
@@ -2041,20 +2079,24 @@ class UI {
             if (tipText) tipText.textContent = tips[tipIndex];
         }, 3500) : null;
 
-        // 预加载所有顾客图片（后台启动，不入场等待）
+        // 预加载所有顾客图片
         const imageTasks = this._collectAllImageTasks();
         const totalImages = imageTasks.length;
         const customerCount = Math.floor(totalImages / 2);
         let loadedCount = 0;
+        let failedCount = 0;
         let lastLineIndex = -1;
         let loadingDone = false;
+        let _skipBtn = null;
 
         const finishLoading = () => {
             if (loadingDone) return;
             loadingDone = true;
             if (tipInterval) clearInterval(tipInterval);
+            if (_skipBtn) _skipBtn.remove();
             progressBar.style.width = '100%';
-            modeDesc.textContent = `${customerCount} 位顾客已就位，准备出摊！`;
+            const readyCount = Math.floor(loadedCount / 2);
+            modeDesc.textContent = `${readyCount} 位顾客已就位，准备出摊！`;
             setTimeout(() => {
                 screen.classList.add('hidden');
                 setTimeout(() => { screen.style.display = 'none'; }, 400);
@@ -2062,32 +2104,50 @@ class UI {
             }, 600);
         };
 
-        const onImageLoaded = () => {
-            loadedCount++;
-            const progress = Math.round((loadedCount / totalImages) * 100);
-            progressBar.style.width = `${progress}%`;
-
-            // 选一句不重复的趣味台词
+        // 更新加载台词
+        const updateLoadLine = () => {
             let lineIndex;
             do {
                 lineIndex = Math.floor(Math.random() * loadingLines.length);
             } while (lineIndex === lastLineIndex && loadingLines.length > 1);
             lastLineIndex = lineIndex;
             modeDesc.textContent = loadingLines[lineIndex];
-
-            // 全部加载完提前结束
-            if (loadedCount >= totalImages) finishLoading();
         };
 
-        // 后台启动所有图片预加载
-        imageTasks.forEach(task => {
-            this._preloadSingleImage(task.cacheKey, task.url, task.type)
-                .then(onImageLoaded);
+        const onImageLoaded = (success) => {
+            if (success) loadedCount++;
+            else failedCount++;
+            const finished = loadedCount + failedCount;
+            const progress = Math.round((finished / totalImages) * 100);
+            progressBar.style.width = `${progress}%`;
+            // 每加载5张图片换一次台词
+            if (finished % 5 === 0 || loadedCount % 10 === 0) {
+                updateLoadLine();
+            }
+        };
+
+        // 添加"跳过"按钮
+        const skipBtn = document.createElement('button');
+        skipBtn.textContent = '直接开始';
+        skipBtn.style.cssText = 'position:absolute;bottom:15px;right:20px;padding:6px 18px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:6px;color:#ccc;font-size:13px;cursor:pointer;z-index:10;';
+        skipBtn.onmouseenter = () => { skipBtn.style.background = 'rgba(255,255,255,0.25)'; skipBtn.style.color = '#fff'; };
+        skipBtn.onmouseleave = () => { skipBtn.style.background = 'rgba(255,255,255,0.15)'; skipBtn.style.color = '#ccc'; };
+        skipBtn.onclick = () => finishLoading();
+        screen.appendChild(skipBtn);
+        _skipBtn = skipBtn;
+
+        // 启动所有图片预加载，每张图片最多等10秒
+        const loadPromises = imageTasks.map(task => {
+            const loadP = this._preloadSingleImage(task.cacheKey, task.url, task.type);
+            const timeoutP = new Promise(resolve => setTimeout(() => resolve(false), 10000));
+            return Promise.race([loadP, timeoutP]).then(result => onImageLoaded(result));
         });
 
-        // 最多等5秒，时间到直接入游戏（剩余图片后台继续）
-        const maxWait = (totalImages === 0) ? 500 : 5000;
-        setTimeout(() => finishLoading(), maxWait);
+        // 等所有图片加载完，加60秒总超时兜底
+        const loadAll = Promise.allSettled(loadPromises);
+        const maxWait = new Promise(resolve => setTimeout(resolve, 60000));
+
+        Promise.race([loadAll, maxWait]).then(() => finishLoading());
     }
 
     _collectAllImageTasks() {
@@ -4712,7 +4772,6 @@ class UI {
         if (!avatarContainer) return;
         avatarContainer.innerHTML = '';
         avatarContainer.style.position = 'relative';
-        avatarContainer.classList.add('dialogue-avatar-loading');
 
         const renderFallback = () => {
             avatarContainer.classList.remove('dialogue-avatar-loading');
@@ -4721,26 +4780,38 @@ class UI {
 
         const avatarUrl = customer.avatarUrl || customer.imageUrl;
         if (avatarUrl) {
+            // 检查缓存
+            const avatarCacheKey = (customer.avatarUrl ? customer.id + '_avatar' : customer.id);
+            const cachedImg = this.customerImageCache && this.customerImageCache[avatarCacheKey];
+            const isCached = cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0;
+
+            avatarContainer.classList.add('dialogue-avatar-loading');
             const img = document.createElement('img');
             img.alt = customer.name || '顾客';
             img.className = 'dialogue-avatar-img';
-            let loaded = false;
-            const timeoutId = setTimeout(() => {
-                if (!loaded) {
-                    renderFallback();
-                }
-            }, 15000);
-            img.onload = () => {
-                loaded = true;
-                clearTimeout(timeoutId);
+
+            if (isCached) {
+                // 缓存命中，直接显示
                 avatarContainer.classList.remove('dialogue-avatar-loading');
-            };
-            img.onerror = () => {
-                clearTimeout(timeoutId);
-                renderFallback();
-            };
-            img.src = avatarUrl;
-            avatarContainer.appendChild(img);
+                img.src = avatarUrl;
+                avatarContainer.appendChild(img);
+            } else {
+                let loaded = false;
+                const timeoutId = setTimeout(() => {
+                    if (!loaded) renderFallback();
+                }, 15000);
+                img.onload = () => {
+                    loaded = true;
+                    clearTimeout(timeoutId);
+                    avatarContainer.classList.remove('dialogue-avatar-loading');
+                };
+                img.onerror = () => {
+                    clearTimeout(timeoutId);
+                    renderFallback();
+                };
+                img.src = avatarUrl;
+                avatarContainer.appendChild(img);
+            }
         } else {
             renderFallback();
         }

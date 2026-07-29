@@ -1,0 +1,9 @@
+# TRAE cache
+.trae/
+
+# Test / debug tools
+test-script.js
+test_all_fixes.js
+ui-debugger.js
+ui-tester.js
+unlock-tool.html

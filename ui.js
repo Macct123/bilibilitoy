@@ -2046,12 +2046,26 @@ class UI {
             if (tipText) tipText.textContent = tips[tipIndex];
         }, 3500) : null;
 
-        // 真实加载：预加载所有顾客图片
+        // 预加载所有顾客图片（后台启动，不入场等待）
         const imageTasks = this._collectAllImageTasks();
         const totalImages = imageTasks.length;
         const customerCount = Math.floor(totalImages / 2);
         let loadedCount = 0;
         let lastLineIndex = -1;
+        let loadingDone = false;
+
+        const finishLoading = () => {
+            if (loadingDone) return;
+            loadingDone = true;
+            if (tipInterval) clearInterval(tipInterval);
+            progressBar.style.width = '100%';
+            modeDesc.textContent = `${customerCount} 位顾客已就位，准备出摊！`;
+            setTimeout(() => {
+                screen.classList.add('hidden');
+                setTimeout(() => { screen.style.display = 'none'; }, 400);
+                this._enterGameMode(mode);
+            }, 600);
+        };
 
         const onImageLoaded = () => {
             loadedCount++;
@@ -2064,26 +2078,21 @@ class UI {
                 lineIndex = Math.floor(Math.random() * loadingLines.length);
             } while (lineIndex === lastLineIndex && loadingLines.length > 1);
             lastLineIndex = lineIndex;
-
             modeDesc.textContent = loadingLines[lineIndex];
+
+            // 全部加载完提前结束
+            if (loadedCount >= totalImages) finishLoading();
         };
 
-        const loadPromises = imageTasks.map(task => {
-            return this._preloadSingleImage(task.cacheKey, task.url, task.type)
+        // 后台启动所有图片预加载
+        imageTasks.forEach(task => {
+            this._preloadSingleImage(task.cacheKey, task.url, task.type)
                 .then(onImageLoaded);
         });
 
-        Promise.all(loadPromises).then(() => {
-            if (tipInterval) clearInterval(tipInterval);
-            progressBar.style.width = '100%';
-            modeDesc.textContent = `${customerCount} 位顾客已就位，准备出摊！`;
-            
-            setTimeout(() => {
-                screen.classList.add('hidden');
-                setTimeout(() => { screen.style.display = 'none'; }, 400);
-                this._enterGameMode(mode);
-            }, 800);
-        });
+        // 最多等5秒，时间到直接入游戏（剩余图片后台继续）
+        const maxWait = (totalImages === 0) ? 500 : 5000;
+        setTimeout(() => finishLoading(), maxWait);
     }
 
     _collectAllImageTasks() {

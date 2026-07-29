@@ -18,7 +18,6 @@ class UI {
         this.injectIcons();
         this.bindEvents();
         this.applySceneBackground();
-        this.preloadCustomerImages();
         this.spawnFloatingDust();
         this.renderMelonStrip();
         this.setIdleState();
@@ -313,20 +312,26 @@ class UI {
     }
 
     _preloadSingleImage(cacheKey, url, type) {
-        if (this.customerImageCache && this.customerImageCache[cacheKey]) return;
-        const img = new Image();
-        let loaded = false;
-        const finish = (success) => {
-            if (loaded) return;
-            loaded = true;
-            if (!this._imageLoadStatus) this._imageLoadStatus = {};
-            this._imageLoadStatus[cacheKey] = success ? 'loaded' : 'failed';
-        };
-        img.onload = () => finish(true);
-        img.onerror = () => finish(false);
-        img.src = url;
-        if (!this.customerImageCache) this.customerImageCache = {};
-        this.customerImageCache[cacheKey] = img;
+        return new Promise((resolve) => {
+            if (this.customerImageCache && this.customerImageCache[cacheKey]) {
+                resolve(true);
+                return;
+            }
+            const img = new Image();
+            let loaded = false;
+            const finish = (success) => {
+                if (loaded) return;
+                loaded = true;
+                if (!this._imageLoadStatus) this._imageLoadStatus = {};
+                this._imageLoadStatus[cacheKey] = success ? 'loaded' : 'failed';
+                resolve(success);
+            };
+            img.onload = () => finish(true);
+            img.onerror = () => finish(false);
+            img.src = url;
+            if (!this.customerImageCache) this.customerImageCache = {};
+            this.customerImageCache[cacheKey] = img;
+        });
     }
 
     isImageCached(customerKey, type = 'full') {
@@ -1996,7 +2001,7 @@ class UI {
 
         const config = (typeof GAME_MODES !== 'undefined' && GAME_MODES[mode]) ? GAME_MODES[mode] : null;
         modeName.textContent = config?.name || '经典模式';
-        modeDesc.textContent = config?.description ? config.description : '正在准备西瓜和秤砣...';
+        modeDesc.textContent = '正在加载游戏资源...';
         progressBar.style.width = '0%';
         screen.classList.remove('hidden');
         screen.style.display = 'flex';
@@ -2006,58 +2011,88 @@ class UI {
             gameAudio.playBGM();
         }
 
-        let progress = 0;
-        const interval = setInterval(() => {
-            progress += Math.random() * 18 + 6;
-            if (progress >= 100) {
-                progress = 100;
-                clearInterval(interval);
-                setTimeout(() => {
-                    screen.classList.add('hidden');
-                    setTimeout(() => { screen.style.display = 'none'; }, 400);
-                    this.game.startMode(mode);
-                    const menu = document.getElementById('main-menu');
-                    if (menu) menu.classList.add('hidden');
-                    // 剧情模式：显示章节开场对话，功能随章节解锁，不再显示集合式教程
-                    if (mode === 'story') {
-                        this.applySceneBackground();
-                        this.renderMelonStrip();
-                        this.updateUI();
-                        this.updateButtons();
-                        this.updatePhaseHint();
-                        this.markTutorialSeen();
-                        // 剧情模式的开场对话由章节介绍弹窗(showChapterIntro)处理，不在此重复播放
-                        this.setIdleState();
-                    } else if (mode === 'challenge' || mode === 'endless') {
-                        // 挑战/无尽模式：显示玩法介绍
-                        this.applySceneBackground();
-                        this.renderMelonStrip();
-                        this.updateUI();
-                        this.updateButtons();
-                        this.updatePhaseHint();
-                        this.markTutorialSeen();
-                        // 显示模式介绍
-                        this.runWhenResumed(() => {
-                            this.showModeIntro();
-                        }, 400);
-                    } else {
-                        // 经典模式：首次游玩自动弹出教程
-                        this.applySceneBackground();
-                        this.renderMelonStrip();
-                        this.updateUI();
-                        this.updateButtons();
-                        this.updatePhaseHint();
-                        if (!this.hasSeenTutorial()) {
-                            this.setIdleState();
-                            setTimeout(() => this.showTutorial(), 600);
-                        } else {
-                            this.startBusiness();
-                        }
-                    }
-                }, 500);
-            }
+        // 真实加载：预加载所有顾客图片
+        const imageTasks = this._collectAllImageTasks();
+        const totalImages = imageTasks.length;
+        let loadedCount = 0;
+
+        const onImageLoaded = () => {
+            loadedCount++;
+            const progress = Math.round((loadedCount / totalImages) * 100);
             progressBar.style.width = `${progress}%`;
-        }, 280);
+            modeDesc.textContent = `正在加载游戏资源... ${progress}%`;
+        };
+
+        const loadPromises = imageTasks.map(task => {
+            return this._preloadSingleImage(task.cacheKey, task.url, task.type)
+                .then(onImageLoaded);
+        });
+
+        Promise.all(loadPromises).then(() => {
+            // 确保进度条到100%
+            progressBar.style.width = '100%';
+            modeDesc.textContent = '加载完成！';
+            
+            setTimeout(() => {
+                screen.classList.add('hidden');
+                setTimeout(() => { screen.style.display = 'none'; }, 400);
+                this._enterGameMode(mode);
+            }, 300);
+        });
+    }
+
+    _collectAllImageTasks() {
+        const tasks = [];
+        if (typeof CUSTOMERS !== 'undefined') {
+            for (const key in CUSTOMERS) {
+                const c = CUSTOMERS[key];
+                if (c.imageUrl) {
+                    tasks.push({ cacheKey: key, url: c.imageUrl, type: 'full' });
+                }
+                if (c.avatarUrl) {
+                    tasks.push({ cacheKey: key + '_avatar', url: c.avatarUrl, type: 'avatar' });
+                }
+            }
+        }
+        return tasks;
+    }
+
+    _enterGameMode(mode) {
+        this.game.startMode(mode);
+        const menu = document.getElementById('main-menu');
+        if (menu) menu.classList.add('hidden');
+        
+        if (mode === 'story') {
+            this.applySceneBackground();
+            this.renderMelonStrip();
+            this.updateUI();
+            this.updateButtons();
+            this.updatePhaseHint();
+            this.markTutorialSeen();
+            this.setIdleState();
+        } else if (mode === 'challenge' || mode === 'endless') {
+            this.applySceneBackground();
+            this.renderMelonStrip();
+            this.updateUI();
+            this.updateButtons();
+            this.updatePhaseHint();
+            this.markTutorialSeen();
+            this.runWhenResumed(() => {
+                this.showModeIntro();
+            }, 400);
+        } else {
+            this.applySceneBackground();
+            this.renderMelonStrip();
+            this.updateUI();
+            this.updateButtons();
+            this.updatePhaseHint();
+            if (!this.hasSeenTutorial()) {
+                this.setIdleState();
+                setTimeout(() => this.showTutorial(), 600);
+            } else {
+                this.startBusiness();
+            }
+        }
     }
 
     isModeUnlocked(mode) {

@@ -33,7 +33,7 @@ class UI {
         this.setupResponsiveScale();
         this.setupOrientationHandler();
 
-        console.log('[华强瓜摊] UI v9 已加载');
+        console.log('[郝哥瓜摊] UI v9 已加载');
     }
 
     setupResponsiveScale() {
@@ -2936,7 +2936,7 @@ class UI {
         ctx.fillStyle = '#FFD740';
         ctx.font = 'bold 26px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('华强瓜摊 · 战绩', W / 2, 50);
+        ctx.fillText('郝哥瓜摊 · 战绩', W / 2, 50);
 
         // 日期
         ctx.fillStyle = '#aaa';
@@ -3004,7 +3004,7 @@ class UI {
         // 底部
         ctx.fillStyle = '#555';
         ctx.font = '12px sans-serif';
-        ctx.fillText('华强瓜摊 · 模拟经营', W / 2, H - 20);
+        ctx.fillText('郝哥瓜摊 · 模拟经营', W / 2, H - 20);
 
         return canvas;
     }
@@ -4068,7 +4068,7 @@ class UI {
             {
                 target: 'stall-sign',
                 icon: '👋',
-                title: '欢迎来到华强瓜摊！',
+                title: '欢迎来到郝哥瓜摊！',
                 text: '你的目标：摆摊卖瓜赚钱，提升声望，把瓜摊越做越大。共有<strong>经典、剧情、挑战、无尽</strong>四种模式可选。',
                 position: 'bottom',
                 type: 'next'

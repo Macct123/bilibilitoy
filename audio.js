@@ -1,4 +1,4 @@
-// 华强瓜摊 - 音频系统（Web Audio API 合成）
+// 郝哥瓜摊 - 音频系统（Web Audio API 合成）
 // BGM 与音效均为程序生成，无需外部音频文件
 
 class GameAudio {

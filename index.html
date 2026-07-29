@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>华强瓜摊 - 模拟经营</title>
+    <base href="./">
+    <link rel="stylesheet" href="style.css?v=1030">
+</head>
+<body>
+    <!-- 移动端横屏提示 -->
+    <div class="rotate-prompt" id="rotate-prompt">
+        <div class="rotate-prompt-bg"></div>
+        <div class="rotate-prompt-content">
+            <div class="phone-flip-anim">
+                <div class="phone-flip-device">
+                    <div class="phone-flip-notch"></div>
+                    <div class="phone-flip-screen">
+                        <div class="phone-flip-watermelon">🍉</div>
+                    </div>
+                    <div class="phone-flip-home"></div>
+                </div>
+            </div>
+            <h2 class="rotate-title">请旋转手机至横屏</h2>
+            <p class="rotate-desc">横屏体验更佳哦~</p>
+        </div>
+    </div>
+
+    <!-- 跟随式引导教程 -->
+    <div class="guide-overlay" id="guide-overlay" style="display:none;">
+        <div class="guide-hole" id="guide-hole"></div>
+        <div class="guide-bubble" id="guide-bubble">
+            <div class="guide-bubble-arrow" id="guide-bubble-arrow"></div>
+            <div class="guide-bubble-icon" id="guide-bubble-icon"></div>
+            <div class="guide-bubble-content">
+                <div class="guide-bubble-title" id="guide-bubble-title"></div>
+                <div class="guide-bubble-text" id="guide-bubble-text"></div>
+            </div>
+            <div class="guide-bubble-buttons">
+                <button class="guide-btn skip" id="btn-guide-skip">跳过</button>
+                <button class="guide-btn primary" id="btn-guide-next">知道了</button>
+            </div>
+        </div>
+    </div>
+    <div id="game-wrapper">
+    <div id="game-container">
+        <!-- 主菜单背景层 -->
+        <div id="main-menu" class="main-menu">
+            <div class="main-menu-bg"></div>
+            <div class="main-menu-bg-pattern"></div>
+            <div class="main-menu-rainbow"></div>
+            <div class="main-menu-vignette"></div>
+            <div class="menu-particles" id="menu-particles"></div>
+        </div>
+
+        <!-- 主菜单内容层 -->
+        <div class="main-menu-content">
+                <!-- 左侧：玩家概览 -->
+                <aside class="menu-side-panel menu-side-left">
+                    <div class="menu-panel-box player-overview" id="player-overview">
+                        <div class="panel-box-title">
+                            <span class="panel-box-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                            <span>摊主档案</span>
+                        </div>
+                        <div class="overview-empty">暂无存档，开始一局游戏吧</div>
+                        <div class="overview-stats" style="display:none;">
+                            <div class="overview-row"><span>经营天数</span><span id="overview-day">--</span></div>
+                            <div class="overview-row"><span>累计资金</span><span id="overview-money">--</span></div>
+                            <div class="overview-row"><span>当前声望</span><span id="overview-reputation">--</span></div>
+                            <div class="overview-row"><span>完成任务</span><span id="overview-quests">--</span></div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- 中间：标题与模式 -->
+                <div class="main-menu-center">
+                    <div class="main-menu-logo">
+                        <div class="logo-icon">
+                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <radialGradient id="melonGrad" cx="50%" cy="55%" r="55%">
+                                        <stop offset="0%" stop-color="#81C784"/>
+                                        <stop offset="50%" stop-color="#43A047"/>
+                                        <stop offset="100%" stop-color="#1B5E20"/>
+                                    </radialGradient>
+                                    <filter id="melonShadow" x="-20%" y="-20%" width="140%" height="140%">
+                                        <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="rgba(0,0,0,0.4)"/>
+                                    </filter>
+                                </defs>
+                                <circle cx="50" cy="55" r="38" fill="url(#melonGrad)" stroke="#1B5E20" stroke-width="4" filter="url(#melonShadow)"/>
+                                <path d="M50 17 Q56 4 68 13 Q56 13 50 17" fill="#1B5E20"/>
+                                <path d="M25 45 Q50 40 75 45" stroke="rgba(0,40,0,0.35)" stroke-width="5" fill="none" stroke-linecap="round"/>
+                                <path d="M22 60 Q50 55 78 60" stroke="rgba(0,40,0,0.35)" stroke-width="5" fill="none" stroke-linecap="round"/>
+                                <path d="M25 75 Q50 70 75 75" stroke="rgba(0,40,0,0.35)" stroke-width="5" fill="none" stroke-linecap="round"/>
+                                <ellipse cx="38" cy="48" rx="5" ry="3" fill="rgba(255,255,255,0.18)" transform="rotate(-20 38 48)"/>
+                            </svg>
+                        </div>
+                        <h1 class="main-menu-title">
+                            <span class="title-glow">华强瓜摊</span>
+                        </h1>
+                        <p class="main-menu-subtitle">模拟经营 · 买瓜卖瓜 · 小心华强</p>
+                    </div>
+
+                    <div class="mode-cards" id="mode-cards">
+                        <div class="mode-card recommended" data-mode="story" data-color="blue">
+                            <div class="mode-card-bg"></div>
+                            <div class="mode-card-shine"></div>
+                            <div class="mode-badge">推荐</div>
+                            <div class="mode-illustration">
+                                <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="25" y="20" width="70" height="80" rx="6" fill="#42A5F5" stroke="#1565C0" stroke-width="4"/>
+                                    <path d="M40 45 h40 M40 60 h40 M40 75 h28" stroke="rgba(255,255,255,0.6)" stroke-width="5" stroke-linecap="round"/>
+                                    <circle cx="85" cy="92" r="18" fill="#FFD740" stroke="#FFAB00" stroke-width="3"/>
+                                    <path d="M78 92 l5 5 l10 -10" stroke="#3E2723" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="mode-info">
+                                <div class="mode-name">剧情模式</div>
+                                <div class="mode-desc">跟随华强传说，解锁专属剧情章节</div>
+                                <div class="mode-meta">
+                                    <span class="mode-difficulty"><span class="difficulty-dot active"></span><span class="difficulty-dot active"></span><span class="difficulty-dot active"></span></span>
+                                    <span class="mode-length">多章节</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mode-card" data-mode="classic" data-color="green">
+                            <div class="mode-card-bg"></div>
+                            <div class="mode-card-shine"></div>
+                            <div class="mode-illustration">
+                                <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="60" cy="65" r="45" fill="#43A047" stroke="#1B5E20" stroke-width="4"/>
+                                    <path d="M60 20 Q66 5 78 14 Q66 14 60 20" fill="#1B5E20"/>
+                                    <path d="M30 50 Q60 45 90 50" stroke="rgba(0,40,0,0.3)" stroke-width="6" fill="none" stroke-linecap="round"/>
+                                    <path d="M26 70 Q60 65 94 70" stroke="rgba(0,40,0,0.3)" stroke-width="6" fill="none" stroke-linecap="round"/>
+                                    <path d="M30 90 Q60 85 90 90" stroke="rgba(0,40,0,0.3)" stroke-width="6" fill="none" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <div class="mode-info">
+                                <div class="mode-name">经典模式</div>
+                                <div class="mode-desc">稳扎稳打，体验传统买瓜卖瓜的乐趣</div>
+                                <div class="mode-meta">
+                                    <span class="mode-difficulty"><span class="difficulty-dot active"></span><span class="difficulty-dot active"></span><span class="difficulty-dot"></span></span>
+                                    <span class="mode-length">约 15 分钟</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mode-card" data-mode="challenge" data-color="red">
+                            <div class="mode-card-bg"></div>
+                            <div class="mode-card-shine"></div>
+                            <div class="mode-illustration">
+                                <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                                    <polygon points="60,10 75,50 115,50 82,75 95,115 60,88 25,115 38,75 5,50 45,50" fill="#EF5350" stroke="#B71C1C" stroke-width="4" stroke-linejoin="round"/>
+                                    <path d="M60 35 v25 l15 8" stroke="#FFF" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="mode-info">
+                                <div class="mode-name">挑战模式</div>
+                                <div class="mode-desc">高难度目标，限时极限经营挑战</div>
+                                <div class="mode-meta">
+                                    <span class="mode-difficulty"><span class="difficulty-dot active"></span><span class="difficulty-dot active"></span><span class="difficulty-dot active"></span><span class="difficulty-dot active"></span></span>
+                                    <span class="mode-length">限时 5 分钟</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mode-card" data-mode="endless" data-color="purple">
+                            <div class="mode-card-bg"></div>
+                            <div class="mode-card-shine"></div>
+                            <div class="mode-illustration">
+                                <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="60" cy="60" r="45" fill="none" stroke="#AB47BC" stroke-width="6" stroke-dasharray="20 10"/>
+                                    <circle cx="60" cy="60" r="30" fill="#AB47BC" opacity="0.2"/>
+                                    <path d="M60 45 v30 M45 60 h30" stroke="#AB47BC" stroke-width="6" stroke-linecap="round"/>
+                                    <circle cx="60" cy="60" r="8" fill="#AB47BC"/>
+                                </svg>
+                            </div>
+                            <div class="mode-info">
+                                <div class="mode-name">无尽模式</div>
+                                <div class="mode-desc">没有收摊，看你能撑多少天</div>
+                                <div class="mode-meta">
+                                    <span class="mode-difficulty"><span class="difficulty-dot active"></span><span class="difficulty-dot active"></span><span class="difficulty-dot active"></span></span>
+                                    <span class="mode-length">无限</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="main-menu-footer">
+                        <button class="menu-footer-btn primary" id="btn-continue-save" style="display:none;">
+                            <span class="footer-icon">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                            </span>
+                            <span class="footer-text">继续游戏</span>
+                            <span class="footer-save-tag" id="footer-save-tag">第 1 天</span>
+                        </button>
+                        <button class="menu-footer-btn" id="btn-menu-achievements">
+                            <span class="footer-icon">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61z"/></svg>
+                            </span>
+                            <span>成就墙</span>
+                        </button>
+                        <button class="menu-footer-btn" id="btn-menu-codex">
+                            <span class="footer-icon">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+                            </span>
+                            <span>顾客图鉴</span>
+                        </button>
+                        <button class="menu-footer-btn" id="btn-menu-credits">
+                            <span class="footer-icon">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M12 14c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/></svg>
+                            </span>
+                            <span>制作人员</span>
+                        </button>
+                        <button class="menu-footer-btn" id="btn-menu-about">
+                            <span class="footer-icon">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 17h2v-6h-2v6zm1-15C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM11 9h2V7h-2v2z"/></svg>
+                            </span>
+                            <span>关于作者</span>
+                        </button>
+                    </div>
+                    <div class="main-menu-version">v1.1 · 华强传说</div>
+                </div>
+            </div>
+
+        <!-- 加载界面 -->
+        <div class="loading-screen" id="loading-screen" style="display:none;">
+            <div class="loading-bg"></div>
+            <div class="loading-vignette"></div>
+            <div class="loading-content">
+                <div class="loading-melon">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="loadingMelonGrad" cx="50%" cy="55%" r="55%">
+                                <stop offset="0%" stop-color="#81C784"/>
+                                <stop offset="50%" stop-color="#43A047"/>
+                                <stop offset="100%" stop-color="#1B5E20"/>
+                            </radialGradient>
+                        </defs>
+                        <circle cx="50" cy="55" r="38" fill="url(#loadingMelonGrad)" stroke="#1B5E20" stroke-width="4"/>
+                        <path d="M50 17 Q56 4 68 13 Q56 13 50 17" fill="#1B5E20"/>
+                        <path d="M25 45 Q50 40 75 45" stroke="rgba(0,40,0,0.35)" stroke-width="5" fill="none" stroke-linecap="round"/>
+                        <path d="M22 60 Q50 55 78 60" stroke="rgba(0,40,0,0.35)" stroke-width="5" fill="none" stroke-linecap="round"/>
+                        <path d="M25 75 Q50 70 75 75" stroke="rgba(0,40,0,0.35)" stroke-width="5" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h2 class="loading-title" id="loading-mode-name">经典模式</h2>
+                <p class="loading-desc" id="loading-mode-desc">正在准备西瓜和秤砣...</p>
+                <div class="loading-progress">
+                    <div class="loading-progress-bar" id="loading-progress-bar"></div>
+                </div>
+                <div class="loading-tip-box">
+                    <span class="loading-tip-label">每日贴士</span>
+                    <p class="loading-tip-text" id="loading-tip-text">雨天顾客耐心下降，记得快点称瓜。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 顶部 HUD -->
+        <header id="top-bar">
+            <div class="top-left">
+                <div class="hud-item money">
+                    <div class="hud-icon" id="icon-money"></div>
+                    <div class="hud-info">
+                        <span class="hud-label">资金</span>
+                        <span class="hud-value" id="hud-money"><span id="money">¥200</span></span>
+                    </div>
+                </div>
+                <div class="hud-item reputation">
+                    <div class="hud-icon" id="icon-reputation"></div>
+                    <div class="hud-info">
+                        <span class="hud-label">声望</span>
+                        <span class="hud-value" id="hud-reputation"><span id="reputation">50</span></span>
+                        <span class="hud-sub" id="reputation-level">无名小卒</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="top-center">
+                <div class="day-badge">
+                    <span class="hud-icon" id="icon-day"></span>
+                    <span>第 <span id="day">1</span> 天</span>
+                </div>
+                <div class="challenge-timer-badge" id="challenge-timer-badge" style="display:none;">
+                    <span class="hud-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </span>
+                    <div class="challenge-timer-info">
+                        <span class="challenge-timer-label">倒计时</span>
+                        <span class="challenge-timer-value" id="challenge-timer-value">05:00</span>
+                    </div>
+                </div>
+                <div class="customer-progress-badge" id="customer-progress-badge">
+                    <span class="hud-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </span>
+                    <div class="customer-progress-info">
+                        <div class="customer-progress-label">
+                            <span>今日顾客</span>
+                            <span class="progress-count"><span id="customer-count">0</span>/<span id="max-customers">5</span></span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="top-right">
+                <div class="weather-badge" id="weather-badge">
+                    <span class="hud-icon" id="icon-weather"></span>
+                    <div class="weather-info">
+                        <span id="weather-name">晴朗</span>
+                        <span id="weather-desc">天气不错</span>
+                    </div>
+                </div>
+                <div class="time-badge" id="time-badge">
+                    <span class="hud-icon" id="icon-clock"></span>
+                    <span id="time-name">早晨</span>
+                </div>
+                <div class="hud-item magnet">
+                    <div class="hud-icon" id="icon-magnet"></div>
+                    <div class="hud-info">
+                        <span class="hud-label">吸铁石</span>
+                        <span class="hud-value" id="magnet">3</span>
+                    </div>
+                </div>
+                <button class="icon-btn" id="btn-upgrade-hud" title="升级摊位">
+                    <span id="icon-upgrade-hud"></span>
+                </button>
+                <button class="icon-btn" id="btn-menu" title="菜单">
+                    <span id="icon-menu"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 游戏内市场快讯 -->
+        <div class="game-news-ticker" id="game-news-ticker">
+            <div class="news-ticker-track" id="news-ticker-track">
+                <span class="news-ticker-item">今日西瓜批发价小幅上涨</span>
+                <span class="news-ticker-separator"></span>
+                <span class="news-ticker-item">城管近期在城东巡逻频繁</span>
+                <span class="news-ticker-separator"></span>
+                <span class="news-ticker-item">老顾客赵秀兰今天可能会来</span>
+                <span class="news-ticker-separator"></span>
+                <span class="news-ticker-item">天气不错，适合出摊</span>
+            </div>
+        </div>
+
+        <!-- 主游戏区 -->
+        <main id="game-scene">
+            <!-- 背景层 -->
+            <div class="scene-background">
+                <div class="bg-image-layer"></div>
+                <div class="bg-warm-tint"></div>
+                <div class="sun-rays"></div>
+                <div class="floating-dust" id="floating-dust"></div>
+                <div class="weather-overlay" id="weather-overlay"></div>
+                <div class="vignette"></div>
+            </div>
+
+            <!-- 城管警告条 -->
+            <div class="chengguan-warning-bar" id="chengguan-warning-bar" style="display:none;">
+                <div class="chengguan-warning-lights">
+                    <span class="chengguan-light red"></span>
+                    <span class="chengguan-light blue"></span>
+                </div>
+                <div class="chengguan-warning-text">
+                    <span class="chengguan-warning-icon">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                    </span>
+                    城管来了！快收拾！
+                </div>
+                <div class="chengguan-warning-timer">
+                    <div class="chengguan-timer-fill" id="chengguan-timer-fill"></div>
+                </div>
+            </div>
+
+            <!-- 城管角色 -->
+            <div class="chengguan-officer" id="chengguan-officer" style="display:none;">
+                <div class="chengguan-officer-body" id="chengguan-officer-body"></div>
+                <div class="chengguan-officer-shadow"></div>
+            </div>
+
+            <!-- 掩护按钮 -->
+            <button class="chengguan-cover-btn" id="btn-cover-stall" style="display:none;">
+                <span class="cover-icon">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </span>
+                <span class="cover-text">掩护</span>
+            </button>
+
+            <!-- 顾客队列（右侧远处） -->
+            <div class="customer-queue-area" id="customer-queue-area">
+                <div class="queue-label">排队中</div>
+                <div class="queue-avatars" id="queue-avatars"></div>
+            </div>
+
+            <!-- 顾客实体：从右侧走进来 -->
+            <div class="customer-stage" id="customer-stage">
+                <div class="customer-actor idle" id="customer-actor">
+                    <div class="actor-body" id="actor-body">
+                        <div class="actor-fallback" id="actor-fallback"></div>
+                        <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="顾客" class="actor-img" id="actor-img">
+                        <div class="actor-shadow" id="actor-shadow"></div>
+                    </div>
+                    <div class="actor-bubble" id="actor-bubble">
+                        <span class="bubble-text" id="bubble-text"></span>
+                    </div>
+                    <div class="customer-demand-card" id="customer-demand-card">
+                        <div class="demand-header">
+                            <span>顾客需求</span>
+                        </div>
+                        <div class="demand-item">
+                            <span class="demand-label">想要瓜种</span>
+                            <span class="demand-value melon-type" id="demand-melon-type">--</span>
+                        </div>
+
+                        <div class="demand-item" id="demand-price-row" style="display:none;">
+                            <span class="demand-label">心理价位</span>
+                            <span class="demand-value budget" id="demand-budget">--</span>
+                        </div>
+                    </div>
+                    <div class="actor-mood" id="actor-mood"></div>
+                    <div class="patience-bar" id="patience-bar">
+                        <span class="patience-label">耐心</span>
+                        <div class="patience-fill" id="patience-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 华强劈瓜特效层 -->
+            <div class="split-melon-effect" id="split-melon-effect" style="display:none;">
+                <div class="split-melon-backdrop"></div>
+                <div class="split-melon-scene">
+                    <div class="split-melon-knife">
+                        <svg viewBox="0 0 60 200" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M30 0 L55 140 L50 200 L10 200 L5 140 Z" fill="linear-gradient(180deg,#E0E0E0,#9E9E9E)" stroke="#616161" stroke-width="2"/>
+                            <path d="M30 0 L55 140 L30 140 Z" fill="#F5F5F5"/>
+                            <rect x="12" y="150" width="36" height="40" rx="4" fill="#3E2723"/>
+                        </svg>
+                    </div>
+                    <div class="split-melon-whole">
+                        <svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+                            <ellipse cx="100" cy="80" rx="95" ry="75" fill="#2E7D32" stroke="#1B5E20" stroke-width="4"/>
+                            <path d="M30 50 Q100 35 170 50" stroke="rgba(0,40,0,0.4)" stroke-width="8" fill="none" stroke-linecap="round"/>
+                            <path d="M20 80 Q100 65 180 80" stroke="rgba(0,40,0,0.4)" stroke-width="8" fill="none" stroke-linecap="round"/>
+                            <path d="M30 110 Q100 95 170 110" stroke="rgba(0,40,0,0.4)" stroke-width="8" fill="none" stroke-linecap="round"/>
+                            <path d="M45 25 Q55 5 70 18" fill="#1B5E20"/>
+                        </svg>
+                    </div>
+                    <div class="split-melon-half left">
+                        <svg viewBox="0 0 100 160" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M95 80 A95 75 0 0 0 5 80 L5 80 L95 80 Z" fill="#F5F5DC" stroke="#1B5E20" stroke-width="3"/>
+                            <path d="M5 80 A95 75 0 0 0 95 80" fill="none" stroke="rgba(0,40,0,0.4)" stroke-width="5" stroke-linecap="round"/>
+                            <path d="M15 85 L25 95 L20 105 M40 90 L50 100 L45 110 M65 88 L75 98 L70 108" stroke="rgba(180,170,140,0.5)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M30 82 Q50 95 70 82" fill="none" stroke="#E0E0C0" stroke-width="3" opacity="0.6"/>
+                        </svg>
+                    </div>
+                    <div class="split-melon-half right">
+                        <svg viewBox="0 0 100 160" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 80 A95 75 0 0 1 95 80 L95 80 L5 80 Z" fill="#F5F5DC" stroke="#1B5E20" stroke-width="3"/>
+                            <path d="M95 80 A95 75 0 0 1 5 80" fill="none" stroke="rgba(0,40,0,0.4)" stroke-width="5" stroke-linecap="round"/>
+                            <path d="M85 85 L75 95 L80 105 M60 90 L50 100 L55 110 M35 88 L25 98 L30 108" stroke="rgba(180,170,140,0.5)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M70 82 Q50 95 30 82" fill="none" stroke="#E0E0C0" stroke-width="3" opacity="0.6"/>
+                        </svg>
+                    </div>
+                    <div class="split-melon-juice">
+                        <span></span><span></span><span></span><span></span><span></span>
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                    <div class="split-melon-flash"></div>
+                    <div class="split-melon-text">生瓜蛋子！</div>
+                </div>
+            </div>
+
+            <!-- 成就追踪面板 -->
+            <div class="achievement-tracker" id="achievement-tracker">
+                <div class="achievement-tracker-header">
+                    <span class="achievement-tracker-title">成就</span>
+                    <button class="achievement-expand-btn" id="btn-achievement-expand" title="查看成就墙">
+                        <span id="icon-achievement-expand"></span>
+                    </button>
+                </div>
+                <div class="achievement-tracker-list" id="achievement-tracker-list"></div>
+            </div>
+
+            <!-- 挑战模式目标面板 -->
+            <div class="challenge-goal-panel" id="challenge-goal-panel" style="display:none;">
+                <div class="challenge-goal-header">
+                    <span class="challenge-goal-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    </span>
+                    <div class="challenge-goal-title-group">
+                        <span class="challenge-goal-title" id="challenge-goal-title">第1关 · 初试牛刀</span>
+                        <span class="challenge-goal-desc" id="challenge-goal-desc">热身挑战</span>
+                    </div>
+                </div>
+                <div class="challenge-goal-list">
+                    <div class="challenge-goal-item">
+                        <div class="challenge-goal-item-head">
+                            <span class="challenge-goal-item-label">资金目标</span>
+                            <span class="challenge-goal-item-value" id="cg-money-value">¥150 / ¥350</span>
+                        </div>
+                        <div class="challenge-goal-bar">
+                            <div class="challenge-goal-bar-fill" id="cg-money-bar"></div>
+                        </div>
+                    </div>
+                    <div class="challenge-goal-item">
+                        <div class="challenge-goal-item-head">
+                            <span class="challenge-goal-item-label">声望目标</span>
+                            <span class="challenge-goal-item-value" id="cg-rep-value">40 / 55</span>
+                        </div>
+                        <div class="challenge-goal-bar">
+                            <div class="challenge-goal-bar-fill rep" id="cg-rep-bar"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="challenge-goal-footer">
+                    <span>共5关 · 第 <span id="cg-current-day">1</span> / <span id="cg-total-days">5</span> 关</span>
+                </div>
+            </div>
+
+            <!-- 中间摊位区 -->
+            <section class="stall-zone">
+                <div class="stall-sign" id="stall-sign">
+                    <span class="sign-main">华强瓜摊</span>
+                    <span class="sign-sub">新鲜保熟 童叟无欺</span>
+                </div>
+
+                <div class="counter-area">
+                    <div class="scale-area" id="scale-area">
+                        <div class="scale-device">
+                            <div class="scale-screen" id="scale-screen">
+                                <div class="scale-weight-display">
+                                    <span class="scale-weight" id="scale-weight">0.00</span>
+                                    <span class="scale-unit">斤</span>
+                                </div>
+                                <div class="scale-price" id="scale-price">¥0.00</div>
+                                <div class="scale-suggested-price" id="scale-suggested-price">
+                                    <span class="suggested-label">建议价:</span>
+                                    <span class="suggested-value" id="suggested-price-value">¥--</span>
+                                </div>
+                                <div class="scale-click-hint">点击此处输入报价</div>
+                            </div>
+                            <div class="scale-plate" id="scale-plate">
+                                <div class="plate-melon" id="plate-melon"></div>
+                                <div class="magnet-indicator" id="magnet-light"></div>
+                                <div class="scale-drop-hint" id="scale-drop-hint">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 5v14M5 12l7 7 7-7"/>
+                                    </svg>
+                                    <span>点击西瓜到秤上</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="order-display" id="order-display">
+                        <div class="order-label">当前订单</div>
+                        <div class="order-content" id="order-content">
+                            <span class="order-empty">暂无订单</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 粒子特效层 -->
+            <div class="particles-container" id="particles-container"></div>
+        </main>
+
+        <!-- 底部：操作区（对话 + 瓜架 + 按钮） -->
+        <section class="operation-zone" id="operation-zone">
+            <div class="operation-panel">
+                <!-- 左侧：对话 -->
+                <div class="dialogue-section">
+                    <div class="dialogue-avatar" id="dialogue-avatar"></div>
+                    <div class="dialogue-box">
+                        <div class="dialogue-speaker" id="dialogue-speaker">系统提示</div>
+                        <div class="dialogue-text" id="dialogue-text">点击下方「开始营业」开始今天的生意</div>
+                        <div class="dialogue-options" id="dialogue-options"></div>
+                    </div>
+                </div>
+
+                <!-- 中间：瓜架选瓜区 -->
+                <div class="shelves-section">
+                    <div class="shelves-section-header">
+                        <span class="shelves-section-title">瓜架</span>
+                        <span class="shelves-section-subtitle">点击选瓜</span>
+                    </div>
+                    <div class="melon-shelves-grid" id="melon-slots">
+                        <div class="melon-slot" id="melon-slot-1" data-melon-id="1"></div>
+                        <div class="melon-slot" id="melon-slot-2" data-melon-id="2"></div>
+                        <div class="melon-slot" id="melon-slot-3" data-melon-id="3"></div>
+                        <div class="melon-slot" id="melon-slot-4" data-melon-id="4"></div>
+                        <div class="melon-slot" id="melon-slot-5" data-melon-id="5"></div>
+                        <div class="melon-slot" id="melon-slot-6" data-melon-id="6"></div>
+                        <div class="melon-slot" id="melon-slot-7" data-melon-id="7"></div>
+                    </div>
+                </div>
+
+                <!-- 右侧：动作按钮 -->
+                <div class="action-section">
+                    <div class="action-buttons" id="action-buttons">
+                        <button class="action-button start-btn" id="btn-start-sell">
+                            <span class="btn-icon" id="icon-start"></span>
+                            <span class="btn-text">开始营业</span>
+                        </button>
+                        <button class="action-button magnet-btn" id="btn-use-magnet" disabled>
+                            <span class="btn-icon" id="icon-magnet-btn"></span>
+                            <span class="btn-text">吸铁石</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 报价输入模态框（点击秤显示屏弹出） -->
+        <div class="pricing-modal-overlay" id="pricing-modal" style="display:none;">
+            <div class="pricing-modal">
+                <div class="pricing-modal-header">
+                    <span class="pricing-modal-title">输入报价</span>
+                    <button class="pricing-modal-close" id="btn-pricing-close" title="关闭">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="pricing-modal-display">
+                    <div class="pricing-amount" id="pricing-amount">¥0.00</div>
+                    <div class="pricing-suggested" id="pricing-suggested">
+                        <span>建议价: </span>
+                        <span class="pricing-suggested-value" id="pricing-suggested-value">¥--</span>
+                    </div>
+                </div>
+                <div class="pricing-keypad" id="pricing-keypad">
+                    <button class="keypad-btn num" data-key="1" id="btn-keypad-1">1</button>
+                    <button class="keypad-btn num" data-key="2" id="btn-keypad-2">2</button>
+                    <button class="keypad-btn num" data-key="3" id="btn-keypad-3">3</button>
+                    <button class="keypad-btn num" data-key="4" id="btn-keypad-4">4</button>
+                    <button class="keypad-btn num" data-key="5" id="btn-keypad-5">5</button>
+                    <button class="keypad-btn num" data-key="6" id="btn-keypad-6">6</button>
+                    <button class="keypad-btn num" data-key="7" id="btn-keypad-7">7</button>
+                    <button class="keypad-btn num" data-key="8" id="btn-keypad-8">8</button>
+                    <button class="keypad-btn num" data-key="9" id="btn-keypad-9">9</button>
+                    <button class="keypad-btn dot" data-key="." id="btn-keypad-dot">.</button>
+                    <button class="keypad-btn num" data-key="0" id="btn-keypad-0">0</button>
+                    <button class="keypad-btn delete" id="btn-keypad-delete" title="删除">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+                            <line x1="18" y1="9" x2="12" y2="15"/>
+                            <line x1="12" y1="9" x2="18" y2="15"/>
+                        </svg>
+                    </button>
+                </div>
+                <button class="pricing-confirm-btn" id="btn-pricing-confirm">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <span>确认报价</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 底部提示栏 -->
+        <footer id="bottom-bar">
+            <div class="phase-hint" id="phase-hint">准备好今天的生意了吗？</div>
+            <div class="combo-display" id="combo-display"></div>
+        </footer>
+
+        <!-- 每日结算弹窗 -->
+        <div class="day-summary-modal" id="day-summary-modal" style="display:none;">
+            <div class="day-summary-panel">
+                <div class="summary-header">
+                    <h2 class="summary-title">今日结算</h2>
+                    <div class="summary-day">第 <span id="summary-day">1</span> 天</div>
+                </div>
+                <div class="summary-content" id="summary-content"></div>
+                <div class="summary-actions">
+                    <button class="summary-btn share-btn" id="btn-share-result">分享战绩</button>
+                    <button class="summary-btn" id="btn-summary-ok">继续经营</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 进货弹窗 -->
+        <div class="restock-modal" id="restock-modal" style="display:none;">
+            <div class="restock-panel">
+                <div class="restock-header">
+                    <h2 class="restock-title">🧺 进货补货</h2>
+                    <div class="restock-subtitle">选择每种瓜的进货数量</div>
+                </div>
+                <div class="restock-content" id="restock-content"></div>
+                <div class="restock-footer">
+                    <div class="restock-total" id="restock-total">总计: ¥0</div>
+                    <div class="restock-actions">
+                        <button class="restock-btn-all" id="btn-restock-all">一键进瓜</button>
+                        <button class="restock-btn-confirm" id="btn-restock-confirm" disabled>确认进货</button>
+                        <button class="restock-btn-skip" id="btn-restock-skip">不进货</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏结束弹窗 -->
+        <div class="game-over-modal" id="game-over-modal" style="display:none;">
+            <div class="game-over-panel">
+                <div class="game-over-image" id="game-over-image"></div>
+                <h2 class="game-over-title" id="game-over-title">生意失败</h2>
+                <p class="game-over-text" id="game-over-text">刘华强翻了脸，这摊儿没法开了。</p>
+                <div class="game-over-stats" id="game-over-stats"></div>
+                <button class="restart-btn" id="btn-restart">
+                    <span class="btn-icon" id="icon-restart"></span>
+                    <span>重新开始</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 章节介绍弹窗 -->
+        <div class="chapter-intro-modal" id="chapter-intro-modal" style="display:none;">
+            <div class="chapter-intro-panel">
+                <h2 class="chapter-intro-title" id="chapter-intro-title">第一章：开摊</h2>
+                <div class="chapter-intro-subtitle" id="chapter-intro-subtitle">剧情模式</div>
+                <div class="chapter-intro-content" id="chapter-intro-content">
+                    第一天出摊，先把流程跑熟。
+                </div>
+                <div class="chapter-intro-goals" id="chapter-intro-goals"></div>
+                <button class="chapter-intro-btn" id="btn-chapter-intro-ok">开始经营</button>
+            </div>
+        </div>
+
+        <!-- 挑战模式介绍弹窗 -->
+        <div class="mode-intro-modal" id="mode-intro-modal" style="display:none;">
+            <div class="mode-intro-panel" id="mode-intro-panel">
+                <div class="mode-intro-icon" id="mode-intro-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </div>
+                <h2 class="mode-intro-title" id="mode-intro-title">极限5日挑战</h2>
+                <div class="mode-intro-subtitle" id="mode-intro-subtitle">挑战模式</div>
+                <div class="mode-intro-rules" id="mode-intro-rules"></div>
+                <div class="mode-intro-footer-text" id="mode-intro-footer-text">
+                    <span>完成全部挑战，证明你是真正的瓜摊之王！</span>
+                </div>
+                <button class="mode-intro-btn" id="btn-mode-intro-ok">开始挑战</button>
+            </div>
+        </div>
+
+        <!-- 制作人员名单弹窗 -->
+        <div class="credits-modal" id="credits-modal" style="display:none;">
+            <div class="credits-overlay" id="btn-close-credits"></div>
+            <div class="credits-panel about-panel">
+                <h2 class="credits-title">制作人员名单</h2>
+                <div class="credits-list">
+                    <div class="credits-role">
+                        <span class="credits-label">开发</span>
+                        <span class="credits-names">@Macct</span>
+                    </div>
+                    <div class="credits-role">
+                        <span class="credits-label">设计</span>
+                        <span class="credits-names">@im1ssu</span>
+                    </div>
+                    <div class="credits-role">
+                        <span class="credits-label">美术</span>
+                        <span class="credits-names">@Macct</span>
+                    </div>
+                    <div class="credits-role">
+                        <span class="credits-label">程序</span>
+                        <span class="credits-names">@Macct、@Kimi、@DeepSeek</span>
+                    </div>
+                    <div class="credits-role">
+                        <span class="credits-label">测试</span>
+                        <span class="credits-names">@Macct、@im1ssu、@地胍、@LG、@良猫<br>@易沽濁酒夢京華、@Ray阳仔</span>
+                    </div>
+                </div>
+                <button class="credits-close-btn" id="btn-close-credits-btn">关闭</button>
+            </div>
+        </div>
+
+        <!-- 关于作者弹窗 -->
+        <div class="credits-modal" id="about-modal" style="display:none;">
+            <div class="credits-overlay" id="btn-close-about"></div>
+            <div class="credits-panel about-panel">
+                <h2 class="credits-title">关于作者</h2>
+                <div class="credits-list">
+                    <div class="credits-role">
+                        <span class="credits-label">作者</span>
+                        <span class="credits-names">Macct</span>
+                        <a href="https://space.bilibili.com/3546381606193499?spm_id_from=333.1007.0.0" target="_blank" class="about-link-text">作者主页</a>
+                    </div>
+                </div>
+                <button class="credits-close-btn" id="btn-close-about-btn">关闭</button>
+            </div>
+        </div>
+
+        <!-- 菜单弹窗 -->
+        <div class="menu-modal" id="menu-modal" style="display:none;">
+            <div class="menu-panel">
+                <div class="menu-header">
+                    <h2 class="menu-title">游戏菜单</h2>
+                    <button class="close-btn" id="btn-close-menu">
+                        <span id="icon-close-menu"></span>
+                    </button>
+                </div>
+                <div class="menu-buttons">
+                    <button class="menu-btn" id="btn-continue">
+                        <span class="btn-icon" id="icon-continue"></span>
+                        <span>继续游戏</span>
+                    </button>
+                    <button class="menu-btn" id="btn-inventory">
+                        <span class="btn-icon" id="icon-inventory"></span>
+                        <span>库存明细</span>
+                    </button>
+                    <button class="menu-btn" id="btn-upgrade">
+                        <span class="btn-icon" id="icon-upgrade"></span>
+                        <span>摊位升级</span>
+                    </button>
+                    <button class="menu-btn" id="btn-game-settings">
+                        <span class="btn-icon" id="icon-game-settings"></span>
+                        <span>设置</span>
+                    </button>
+                    <button class="menu-btn" id="btn-back-to-menu">
+                        <span class="btn-icon" id="icon-back-menu"></span>
+                        <span>返回主菜单</span>
+                    </button>
+                    <button class="menu-btn" id="btn-tutorial">
+                        <span class="btn-icon" id="icon-tutorial"></span>
+                        <span>查看教程</span>
+                    </button>
+                    <button class="menu-btn" id="btn-reset-game">
+                        <span class="btn-icon" id="icon-restart-menu"></span>
+                        <span>重新开始</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 设置弹窗 -->
+        <div class="settings-modal" id="settings-modal" style="display:none;">
+            <div class="settings-panel">
+                <div class="settings-header">
+                    <h2 class="settings-title">设置</h2>
+                    <button class="close-btn" id="btn-close-settings">
+                        <span id="icon-close-settings"></span>
+                    </button>
+                </div>
+                <div class="settings-content">
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">音频</h3>
+                        <label class="settings-row">
+                            <span class="settings-label">背景音乐</span>
+                            <input type="checkbox" class="settings-toggle" id="setting-bgm" checked>
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                        <label class="settings-row">
+                            <span class="settings-label">音效</span>
+                            <input type="checkbox" class="settings-toggle" id="setting-sfx" checked>
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">游戏</h3>
+                        <label class="settings-row">
+                            <span class="settings-label">显示伤害数字/飘字</span>
+                            <input type="checkbox" class="settings-toggle" id="setting-floating-text" checked>
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 库存明细弹窗 -->
+        <div class="inventory-modal" id="inventory-modal" style="display:none;">
+            <div class="inventory-detail-panel">
+                <div class="inventory-detail-header">
+                    <h2 class="inventory-detail-title">库存明细</h2>
+                    <button class="close-btn" id="btn-close-inventory">
+                        <span id="icon-close-inventory"></span>
+                    </button>
+                </div>
+                <div class="inventory-items" id="inventory-items"></div>
+            </div>
+        </div>
+
+        <!-- 升级弹窗 -->
+        <div class="upgrade-modal" id="upgrade-modal" style="display:none;">
+            <div class="upgrade-panel">
+                <div class="upgrade-header">
+                    <h2 class="upgrade-title">摊位升级</h2>
+                    <button class="close-btn" id="btn-close-upgrade">
+                        <span id="icon-close-upgrade"></span>
+                    </button>
+                </div>
+                <div class="upgrade-list" id="upgrade-list"></div>
+            </div>
+        </div>
+
+        <!-- 成就弹窗 -->
+        <div class="achievement-popup" id="achievement-popup" style="display:none;">
+            <div class="achievement-glow"></div>
+            <div class="achievement-icon" id="achievement-icon"></div>
+            <h3 class="achievement-title" id="achievement-title"></h3>
+            <p class="achievement-desc" id="achievement-desc"></p>
+            <div class="achievement-reward" id="achievement-reward"></div>
+        </div>
+
+        <!-- 成就墙弹窗 -->
+        <div class="codex-modal" id="achievement-wall-modal" style="display:none;">
+            <div class="codex-overlay" id="btn-close-achievement-wall"></div>
+            <div class="codex-panel achievement-wall-panel">
+                <div class="codex-header">
+                    <h2 class="codex-title">成就墙</h2>
+                    <button class="codex-close-btn" id="btn-close-achievement-wall-btn">关闭</button>
+                </div>
+                <div class="codex-summary" id="achievement-wall-summary"></div>
+                <div class="codex-content" id="achievement-wall-content"></div>
+            </div>
+        </div>
+
+        <!-- 顾客图鉴弹窗 -->
+        <div class="codex-modal" id="customer-codex-modal" style="display:none;">
+            <div class="codex-overlay" id="btn-close-codex"></div>
+            <div class="codex-panel customer-codex-panel">
+                <div class="codex-header">
+                    <h2 class="codex-title">顾客图鉴</h2>
+                    <button class="codex-close-btn" id="btn-close-codex-btn">关闭</button>
+                </div>
+                <div class="codex-summary" id="codex-summary"></div>
+                <div class="codex-content codex-grid" id="codex-content"></div>
+            </div>
+        </div>
+
+        <!-- 顾客详情弹窗（梗解释） -->
+        <div class="codex-detail-modal" id="codex-detail-modal" style="display:none;">
+            <div class="codex-detail-overlay" id="btn-close-codex-detail"></div>
+            <div class="codex-detail-panel">
+                <button class="codex-detail-close-btn" id="btn-close-codex-detail-btn">返回</button>
+                <div class="codex-detail-content" id="codex-detail-content"></div>
+            </div>
+        </div>
+
+        <!-- 分享战绩弹窗 -->
+        <div class="codex-modal" id="share-modal" style="display:none;">
+            <div class="codex-overlay" id="btn-close-share"></div>
+            <div class="codex-panel share-panel">
+                <div class="codex-header">
+                    <h2 class="codex-title">战绩分享</h2>
+                    <button class="codex-close-btn" id="btn-close-share-btn">关闭</button>
+                </div>
+                <div class="share-content" id="share-content"></div>
+            </div>
+        </div>
+
+        <!-- Toast 通知 -->
+        <div class="toast-container" id="toast-container"></div>
+    </div>
+    </div>
+
+    <script src="data.js?v=1023"></script>
+    <script src="game.js?v=1020"></script>
+    <script src="audio.js?v=999"></script>
+    <script src="ui.js?v=1031"></script>
+<script>
+// 调试工具：在控制台运行 selectCustomer() 即可拾取选择顾客画像
+window.selectCustomer = function() {
+    const stage = document.getElementById('customer-stage');
+    if (!stage) return console.warn('未找到顾客画像');
+    const isDebug = stage.classList.toggle('debug-selectable');
+    console.log('%c顾客画像 ' + (isDebug ? '已可拾取选择' : '已恢复'), 'color:' + (isDebug ? '#4CAF50' : '#FF5722') + ';font-size:14px;font-weight:bold');
+    if (isDebug) {
+        stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => {
+            stage.style.outline = '2px dashed #FFD700';
+            setTimeout(() => stage.style.outline = '', 2000);
+        }, 300);
+    }
+};
+console.log('%c🔧 selectCustomer()  - 切换顾客画像可拾取状态', 'color:#FFD700;font-size:13px');
+</script>
+</body>
+</html>

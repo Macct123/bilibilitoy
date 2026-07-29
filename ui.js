@@ -766,16 +766,12 @@ class UI {
         fallback.style.opacity = '1';
 
         let loadFinished = false;
-        let imageReady = false;
         const finishLoad = () => {
             if (loadFinished) return;
             loadFinished = true;
-            imageReady = imgEl.naturalWidth > 100 && imgEl.naturalHeight > 100;
-            if (imageReady) {
-                imgEl.classList.add('loaded');
-                fallback.style.display = 'none';
-                fallback.style.opacity = '0';
-            }
+            imgEl.classList.add('loaded');
+            fallback.style.display = 'none';
+            fallback.style.opacity = '0';
         };
         const onError = () => {
             if (loadFinished) return;
@@ -784,7 +780,6 @@ class UI {
                 return;
             }
             loadFinished = true;
-            imageReady = false;
             imgEl.classList.remove('loaded');
             fallback.style.display = 'flex';
             fallback.style.opacity = '1';
@@ -792,12 +787,13 @@ class UI {
 
         imgEl.onload = finishLoad;
         imgEl.onerror = onError;
-        setTimeout(() => {
+        const timeoutId = setTimeout(() => {
             if (!loadFinished) onError();
-        }, 6000);
+        }, 15000);
         if (customer.imageUrl) {
             imgEl.src = customer.imageUrl;
         } else {
+            clearTimeout(timeoutId);
             onError();
         }
 
@@ -1748,8 +1744,20 @@ class UI {
                 const img = document.createElement('img');
                 img.src = avatarUrl;
                 img.alt = customer.name;
-                img.onload = () => div.classList.add('loaded');
+                let avatarLoaded = false;
+                const avatarTimeoutId = setTimeout(() => {
+                    if (!avatarLoaded) {
+                        div.innerHTML = fallbackHtml;
+                        div.classList.add('loaded');
+                    }
+                }, 15000);
+                img.onload = () => {
+                    avatarLoaded = true;
+                    clearTimeout(avatarTimeoutId);
+                    div.classList.add('loaded');
+                };
                 img.onerror = () => {
+                    clearTimeout(avatarTimeoutId);
                     div.innerHTML = fallbackHtml;
                     div.classList.add('loaded');
                 };
@@ -4680,7 +4688,7 @@ class UI {
                 if (!loaded) {
                     renderFallback();
                 }
-            }, 3000);
+            }, 15000);
             img.onload = () => {
                 loaded = true;
                 clearTimeout(timeoutId);

@@ -5028,6 +5028,34 @@ class UI {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    window.game = new Game();
-    window.ui = new UI(window.game);
+    // ===== 开机免责声明逻辑 =====
+    const disclaimer = document.getElementById('disclaimer-screen');
+    const disclaimerBtn = document.getElementById('btn-disclaimer-ok');
+
+    function dismissDisclaimer() {
+        if (!disclaimer) return;
+        disclaimer.classList.add('fade-out');
+        // 等淡出动画结束后从 DOM 移除，释放资源
+        setTimeout(() => {
+            if (disclaimer.parentNode) {
+                disclaimer.parentNode.removeChild(disclaimer);
+            }
+            // 确保此时再初始化游戏（保证不被黑屏层遮挡）
+            if (!window.game) {
+                window.game = new Game();
+                window.ui = new UI(window.game);
+            }
+        }, 850);
+    }
+
+    if (disclaimer && disclaimerBtn) {
+        // 点击按钮关闭
+        disclaimerBtn.addEventListener('click', dismissDisclaimer);
+        // 10秒后自动关闭，防止按钮失效
+        setTimeout(dismissDisclaimer, 10000);
+    } else {
+        // 未找到免责层则直接初始化（兼容旧页）
+        window.game = new Game();
+        window.ui = new UI(window.game);
+    }
 });

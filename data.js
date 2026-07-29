@@ -2271,58 +2271,6 @@ const CUSTOMERS = {
         }
     },
 
-    // KFC老爷爷
-    kfc: {
-        id: 'kfc',
-        name: 'KFC老爷爷',
-        title: '桑德斯上校',
-        imageUrl: 'images/customers/kfc.jpg',
-        avatarUrl: 'images/customers/kfc_a.jpg',
-        fallbackColor: 'linear-gradient(135deg, #B71C1C 0%, #C62828 50%, #D32F2F 100%)',
-        svgAvatar: 'old',
-        description: '疯狂星期四V我50',
-        memeSource: '肯德基·疯狂星期四文学',
-        memeExplain: '肯德基创始人哈兰·桑德斯的形象因"疯狂星期四"营销活动在国内爆火。每到周四，网友就会编造各种离谱故事，最后神转折"今天疯狂星期四，V我50"。该梗在2022年起持续刷屏各大平台，相关文学创作成为独特的网络文化现象。',
-        suspicion: 0.4,
-        difficulty: 'medium',
-        mood: 'sly',
-        priceSensitivity: 0.7,
-        preferredTypes: ['seedless', 'qilin', '8424'],
-        dialogs: {
-            greet: [
-                '疯狂星期四，V我50买个瓜。',
-                '今天疯狂星期四！',
-                '老板，来个瓜，V我50送你。'
-            ],
-            choose: [
-                '无子的！星期四特惠！',
-                '麒麟瓜！疯狂价！',
-                '8424！今天特价！'
-            ],
-            confirm: [
-                '确认！疯狂星期四！',
-                'OK！',
-                '就这个！'
-            ],
-            foundRaw: [
-                '生瓜？我不卖生瓜。',
-                '嗐。',
-                '不愉快。'
-            ],
-            foundMagnet: [
-                'V我50我举报你。',
-                '骗我？疯狂骗子！',
-                '不讲武德！'
-            ],
-            satisfied: [
-                '好瓜！疯狂星期四认证！',
-                'V我50下次还来！',
-                '不错！'
-            ],
-            leave: ['疯狂星期四！V我50！', '再见！', '下次见！']
-        }
-    },
-
     // 黑人抬棺
     heiren: {
         id: 'heiren',
@@ -2840,58 +2788,6 @@ const CUSTOMERS = {
                 '……'
             ],
             leave: ['……再见。', '我走了。', '……']
-        }
-    },
-
-    // 蓝蓝路
-    lanlanlu: {
-        id: 'lanlanlu',
-        name: '蓝蓝路',
-        title: '麦当劳叔叔',
-        imageUrl: 'images/customers/lanlanlu.jpg',
-        avatarUrl: 'images/customers/lanlanlu_a.jpg',
-        fallbackColor: 'linear-gradient(135deg, #FFEB3B 0%, #FFC107 50%, #FF9800 100%)',
-        svgAvatar: 'sly',
-        description: 'らんらんるー',
-        memeSource: '日本麦当劳广告·麦当劳叔叔',
-        memeExplain: '源自麦当劳在日本播出的"麦当劳叔叔的小秘密"系列广告，麦当劳叔叔在广告中做着奇怪的手势说着"らんらんるー"（蓝蓝路）。该广告被B站UP主大量恶搞和二次创作，加入"米田共""六回捡"等鬼畜台词，成为鬼畜全明星成员之一，相关视频播放量极高。',
-        suspicion: 0.5,
-        difficulty: 'medium',
-        mood: 'sly',
-        priceSensitivity: 0.5,
-        preferredTypes: ['seedless', 'qilin'],
-        dialogs: {
-            greet: [
-                '蓝蓝路~买瓜啦！',
-                'らんらんるー！老板！',
-                '麦当劳叔叔来买瓜！'
-            ],
-            choose: [
-                '无子的！蓝蓝路！',
-                '麒麟瓜！らんらんるー！',
-                '就这个！'
-            ],
-            confirm: [
-                '确认！蓝蓝路！',
-                'OK！',
-                'らんらんるー！'
-            ],
-            foundRaw: [
-                '米田共！生瓜！',
-                '蓝蓝路！不行！',
-                '六回捡！'
-            ],
-            foundMagnet: [
-                '这秤？六回捡！',
-                '不对劲！',
-                '蓝蓝路！'
-            ],
-            satisfied: [
-                '好瓜！蓝蓝路！',
-                'らんらんるー！',
-                'OK！'
-            ],
-            leave: ['蓝蓝路！再见！', 'らんらんるー！', '下次见！']
         }
     }
 };

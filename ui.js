@@ -1929,11 +1929,7 @@ class UI {
     }
 
     // ===== 营业流程 =====
-    startBusiness() {
-        if (this.game.gameOver) {
-            this.showGameOver();
-            return;
-        }
+    _doStartBusiness() {
         const result = this.game.startBusiness();
         if (result && result.success) {
             this.showToast('开始营业！顾客马上就来', 'success');
@@ -1960,6 +1956,15 @@ class UI {
                 this.runWhenResumed(() => this.spawnCustomer(), 800);
             }
         }
+    }
+
+    startBusiness() {
+        if (this.game.gameOver) {
+            this.showGameOver();
+            return;
+        }
+        this._startAfterRestock = true;
+        this.showRestockModal();
     }
 
     // ===== 模式选择 =====
@@ -2343,7 +2348,7 @@ class UI {
         if (this.game.gameMode === 'story' && summary.chapterGoals && summary.chapterGoals.length > 0) {
             if (summary.storyFailed || summary.storyRetry) {
                 const reason = summary.failedGoal ? `${summary.failedGoal.name}未达标` : (summary.failedRequirement ? '资金或声望不足' : '章节目标未达成');
-                chapterBanner = `<div class="summary-chapter-banner failed"><span class="banner-icon">${ICONS.cross}</span>章节失败：${reason}<br><span style="font-size:13px;color:#FFB74D;margin-top:4px;display:inline-block;">点击「关闭」可以重新挑战本天</span></div>`;
+                chapterBanner = `<div class="summary-chapter-banner failed"><span class="banner-icon">${ICONS.cross}</span>章节失败：${reason}<br><span style="font-size:13px;color:#FFB74D;margin-top:4px;display:inline-block;">点击「重新挑战」可以重新挑战本天</span></div>`;
             } else if (summary.storyVictory) {
                 chapterBanner = `<div class="summary-chapter-banner victory"><span class="banner-icon">${ICONS.check}</span>剧情通关！你证明了自己的实力</div>`;
             } else {
@@ -2404,6 +2409,11 @@ class UI {
             ${transactionsHtml}
             ${summary.extraMessage ? `<div class="summary-extra">${summary.extraMessage}</div>` : ''}
         `;
+
+        const okBtn = this.el['btn-summary-ok'];
+        if (okBtn) {
+            okBtn.textContent = (summary.storyRetry || summary.storyFailed) ? '重新挑战' : '继续经营';
+        }
 
         this.el['day-summary-modal'].style.display = 'flex';
     }
@@ -3086,17 +3096,11 @@ class UI {
         }
         if (chapter && summary && summary.chapterGoals && !summary.storyFailed && chapter.outroDialog && chapter.outroDialog.length > 0) {
             this.playStoryDialog(chapter.outroDialog, () => {
-                this._showRestockAfterSummary();
+                this.setIdleState();
             });
         } else {
-            this._showRestockAfterSummary();
+            this.setIdleState();
         }
-    }
-
-    _showRestockAfterSummary() {
-        // 结算后弹出独立进货弹窗
-        this.pushPause();
-        this.showRestockModal();
     }
 
     // ===== 独立进货弹窗 =====
@@ -3110,8 +3114,13 @@ class UI {
 
     hideRestockModal() {
         this.el['restock-modal'].style.display = 'none';
-        this.popPause();
-        this.setIdleState();
+        if (this._startAfterRestock) {
+            this._startAfterRestock = false;
+            this._doStartBusiness();
+        } else {
+            this.popPause();
+            this.setIdleState();
+        }
     }
 
     renderRestockContent() {

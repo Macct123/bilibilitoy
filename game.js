@@ -1401,6 +1401,8 @@ class Game {
         if (typeof ui !== 'undefined' && ui.showToast) {
             ui.showToast(`进入第 ${this.day} 天，客流与巡查压力提升`, 'info');
         }
+        // 无尽模式自动补货
+        this.restock();
         this.modeMaxDays[this.gameMode] = Math.max(this.modeMaxDays[this.gameMode] || 0, this.day);
         if (this.checkModeUnlocks()) {
             this.saveGame();

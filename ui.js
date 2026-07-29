@@ -826,11 +826,6 @@ class UI {
             actor.classList.add('at-stall');
             actor.style.opacity = '1';
             actor.style.transform = 'translateX(0)';
-            if (imageReady) {
-                imgEl.classList.add('loaded');
-                fallback.style.display = 'none';
-                fallback.style.opacity = '0';
-            }
             this.game.customerArrived();
             this.onCustomerArrived();
         }, 1000 + walkDelay);

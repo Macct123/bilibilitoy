@@ -1697,6 +1697,1202 @@ const CUSTOMERS = {
             ],
             leave: ['走了，吃着火锅唱着歌回去了。', '散了！', '回鹅城了！']
         }
+    },
+
+    // 吔屎拉嘞：梁非凡
+    yssl: {
+        id: 'yssl',
+        name: '梁非凡',
+        title: '吔屎啦你',
+        imageUrl: 'images/customers/yssl.jpg',
+        avatarUrl: 'images/customers/yssl_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #1A237E 0%, #283593 50%, #3949AB 100%)',
+        svgAvatar: 'angry',
+        description: 'TVB经典反派，一言不合就吔屎',
+        memeSource: 'TVB剧集《巾帼枭雄之义海豪情》',
+        memeExplain: '出自TVB经典剧集《巾帼枭雄之义海豪情》，邓萃雯饰演的郑九妹与黎耀祥饰演的梁非凡有大量对手戏。"吔屎啦你"这句台词因演员的表情和语气极具感染力，在B站被做成鬼畜素材广为流传，成为表达愤怒和不屑的经典弹幕梗。',
+        suspicion: 0.7,
+        difficulty: 'hard',
+        mood: 'angry',
+        priceSensitivity: 0.5,
+        preferredTypes: ['seedless', 'qilin'],
+        dialogs: {
+            greet: [
+                '吔屎啦你！这瓜怎么卖？',
+                '老板你老实点，小心我吔屎啦你！',
+                '我梁非凡来做生意，别给我耍花样！'
+            ],
+            choose: [
+                '来个无子的，少给我找事。',
+                '麒麟瓜！就要这个！',
+                '随便，反正别拿生瓜糊弄我。'
+            ],
+            confirm: [
+                '就这个，称给我看准点。',
+                '行，赶紧称！',
+                '快点啦，我没时间跟你耗！'
+            ],
+            foundRaw: [
+                '吔屎啦你！生瓜！',
+                '你吔屎啦！拿生瓜给我？',
+                '我吔屎啦你！退钱！'
+            ],
+            foundMagnet: [
+                '吔屎啦你！秤有问题！',
+                '你做手脚？吔屎啦你！',
+                '这秤不对劲！我吔屎啦你！'
+            ],
+            satisfied: [
+                '行，瓜不错，走了。',
+                '这还差不多，吔屎啦再见。',
+                '好，下次再来。'
+            ],
+            leave: ['吔屎啦你！走了！', '回见了您嘞！', '告辞！']
+        }
+    },
+
+    // Pineapple：菠萝头
+    pineapple: {
+        id: 'pineapple',
+        name: 'Pineapple',
+        title: '猛男菠萝头',
+        imageUrl: 'images/customers/pineapple.jpg',
+        avatarUrl: 'images/customers/pineapple_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #FFD600 0%, #FFAB00 50%, #FF6F00 100%)',
+        svgAvatar: 'cool',
+        description: '魔性猛男跳舞菠萝头',
+        memeSource: '猛男跳舞系列',
+        memeExplain: '源自国外网友上传的魔性舞蹈视频，一位戴菠萝头套的猛男跳着洗脑舞蹈。视频传入国内后被B站UP主大量二次创作，加入各种BGM和特效，成为鬼畜区经典素材。其夸张的动作和荒诞的形象常被用于表达"快乐就完事了"的情绪。',
+        suspicion: 0.2,
+        difficulty: 'easy',
+        mood: 'happy',
+        priceSensitivity: 0.4,
+        preferredTypes: ['normal', 'black'],
+        dialogs: {
+            greet: [
+                '哟吼！老板来买瓜啦！',
+                'Pineapple来也！来个瓜！',
+                '哈喽！猛男来买瓜啦！'
+            ],
+            choose: [
+                '随便来一个吧，菠萝头不挑！',
+                '本地瓜就行，猛男从不挑食！',
+                '黑美人？听起来酷，就它了！'
+            ],
+            confirm: [
+                'OK！就这个，称吧！',
+                '没问题，称！',
+                '猛男确认！'
+            ],
+            foundRaw: [
+                '嗐，生瓜？也行！',
+                '生的？无所谓！',
+                '哈，生瓜也能吃！'
+            ],
+            foundMagnet: [
+                '诶？秤好像有点问题？',
+                '这秤是不是坏了？',
+                '嗯？有点不对劲啊。'
+            ],
+            satisfied: [
+                '哦吼！瓜不错！',
+                'Nice！猛男认证！',
+                '好瓜！下次还来！'
+            ],
+            leave: ['猛男撤退！', 'Pineapple走啦！', '拜拜！']
+        }
+    },
+
+    // 影流之王：分身跳舞
+    yingliu: {
+        id: 'yingliu',
+        name: '影流之王',
+        title: '分身舞者',
+        imageUrl: 'images/customers/yingliu.jpg',
+        avatarUrl: 'images/customers/yingliu_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #311B92 0%, #4527A0 50%, #5E35B1 100%)',
+        svgAvatar: 'cool',
+        description: '影流之主，三大分身齐舞',
+        memeSource: '抖音·土味舞蹈·影流之主',
+        memeExplain: '源自抖音上一位使用分身特效跳舞的博主，三个分身同步跳着土味舞蹈，配上"如果这就是你分手的借口"等魔性BGM。该视频在B站被大量搬运和二次创作，"影流之主"成为土味文化的代表梗，相关"武魂融合""真身现身"等二创也广为流传。',
+        suspicion: 0.3,
+        difficulty: 'easy',
+        mood: 'cool',
+        priceSensitivity: 0.4,
+        preferredTypes: ['8424', 'qilin', 'seedless'],
+        dialogs: {
+            greet: [
+                '影流之主，前来买瓜！',
+                '我乃影流之王，老板给个面子。',
+                '来也！分身出动！'
+            ],
+            choose: [
+                '8424！本座就要这个！',
+                '麒麟瓜，配得上本座的身份。',
+                '无子的，分身们都不用吐籽。'
+            ],
+            confirm: [
+                '称！让本座看看斤两。',
+                'OK，分身确认！',
+                '就这个！武魂融合！'
+            ],
+            foundRaw: [
+                '生瓜？本座不在意。',
+                '嗐，影流之主什么都吃。',
+                '没事，本座不挑。'
+            ],
+            foundMagnet: [
+                '这秤……有分身？',
+                '不对劲！',
+                '你小子玩花样？'
+            ],
+            satisfied: [
+                '好！不愧是本座看中的瓜！',
+                '不错，影流认证！',
+                '好瓜！分身都满意！'
+            ],
+            leave: ['影流撤退！', '真身归位！', '分身归山！']
+        }
+    },
+
+    // 阿诺：终结者
+    arnold: {
+        id: 'arnold',
+        name: '阿诺',
+        title: '终结者',
+        imageUrl: 'images/customers/arnold.jpg',
+        avatarUrl: 'images/customers/arnold_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #212121 0%, #424242 50%, #616161 100%)',
+        svgAvatar: 'cool',
+        description: '我会回来的终结者',
+        memeSource: '电影《终结者》',
+        memeExplain: '出自施瓦辛格主演的经典科幻电影《终结者》系列，"I will be back"（我会回来的）是该系列最经典的台词，被无数次恶搞和二次创作。施瓦辛格本人也曾在中国综艺节目上重现这句台词，使其成为B站鬼畜区的常青素材。',
+        suspicion: 0.4,
+        difficulty: 'medium',
+        mood: 'cool',
+        priceSensitivity: 0.5,
+        preferredTypes: ['seedless', 'qilin'],
+        dialogs: {
+            greet: [
+                "I'll be back. 给我来一个瓜。",
+                '终结者前来买瓜。',
+                '老板，我是来买瓜的。'
+            ],
+            choose: [
+                '无子的，T-800不用吐籽。',
+                '麒麟瓜，配得上终结者。',
+                '就这个，我的判断不会错。'
+            ],
+            confirm: [
+                '称吧，精确到克。',
+                'OK。',
+                '确认。'
+            ],
+            foundRaw: [
+                '生瓜？……我会回来的。',
+                '……记住了。',
+                '不愉快，但我会再来。'
+            ],
+            foundMagnet: [
+                '你被骗了。',
+                '你的套路被终结了。',
+                '……我会回来找你算账的。'
+            ],
+            satisfied: [
+                'Good. 终结者认证。',
+                '不错。下次见。',
+                "It's good. I'll be back."
+            ],
+            leave: ["I'll be back.", '再见。', '走了。']
+        }
+    },
+
+    // 谭警官：二仙桥大爷
+    tanjing: {
+        id: 'tanjing',
+        name: '谭警官',
+        title: '二仙桥大爷',
+        imageUrl: 'images/customers/tanjing.jpg',
+        avatarUrl: 'images/customers/tanjing_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #1565C0 0%, #1976D2 50%, #2196F3 100%)',
+        svgAvatar: 'neutral',
+        description: '到二仙桥走成华大道',
+        memeSource: '《谭谈交通》·谭乔',
+        memeExplain: '出自成都电视台《谭谈交通》节目，主持人谭乔拦下一位骑电瓶车的大爷，问他去哪，大爷说"到二仙桥"。谭乔问"该走哪条道？"，大爷说"走成华大道"。这段对话因大爷慢条斯理又不失条理的回答成为B站鬼畜经典，"二仙桥""成华大道"成为网络热梗。',
+        suspicion: 0.45,
+        difficulty: 'medium',
+        mood: 'confused',
+        priceSensitivity: 0.5,
+        preferredTypes: ['normal', 'seedless'],
+        dialogs: {
+            greet: [
+                '老板，我到二仙桥，走成华大道。',
+                '谭警官来买瓜，规矩点。',
+                '你这瓜摊该走哪条道？'
+            ],
+            choose: [
+                '到二仙桥，本地瓜。',
+                '走成华大道，无子瓜。',
+                '随便吧，瓜保熟吗？'
+            ],
+            confirm: [
+                '称吧，我看着呢。',
+                'OK，赶紧的。',
+                '快点，我还有事。'
+            ],
+            foundRaw: [
+                '你这瓜保熟吗？',
+                '生瓜？该走哪条道？',
+                '不熟！这下麻烦了。'
+            ],
+            foundMagnet: [
+                '你做手脚？谭警官看着呢！',
+                '这秤不对劲！',
+                '你小子有问题！'
+            ],
+            satisfied: [
+                '不错，瓜保熟！',
+                '成华大道认证！',
+                '行，下次还来。'
+            ],
+            leave: ['到二仙桥了！', '走了，走成华大道。', '回见了您嘞！']
+        }
+    },
+
+    // 金馆长：崔成国
+    jinguan: {
+        id: 'jinguan',
+        name: '金馆长',
+        title: '韩国影帝',
+        imageUrl: 'images/customers/jinguan.jpg',
+        avatarUrl: 'images/customers/jinguan_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #E65100 0%, #EF6C00 50%, #F57C00 100%)',
+        svgAvatar: 'happy',
+        description: '呲牙笑表情包鼻祖',
+        memeSource: '韩国电影《金馆长对金馆长对金馆长》',
+        memeExplain: '出自2007年韩国动作喜剧《金馆长对金馆长对金馆长》，崔成国饰演的金馆长大笑的表情截图在国内疯传，成为中文互联网最早的表情包之一。该呲牙笑几乎可以应对任何聊天场景，至今仍是各平台聊天斗图的常客，被网友称为"表情包鼻祖"。',
+        suspicion: 0.3,
+        difficulty: 'easy',
+        mood: 'happy',
+        priceSensitivity: 0.3,
+        preferredTypes: ['normal', 'black'],
+        dialogs: {
+            greet: [
+                '哈哈哈！老板来买瓜！',
+                '嘿嘿嘿！买瓜啦！',
+                '笑一个！来买瓜！'
+            ],
+            choose: [
+                '哈哈哈！本地瓜！',
+                '嘿嘿！黑美人！',
+                '笑一个！就这个！'
+            ],
+            confirm: [
+                '哈哈哈！称吧！',
+                '嘿嘿嘿！OK！',
+                '笑一个！确认！'
+            ],
+            foundRaw: [
+                '哈哈哈！生瓜也行！',
+                '嘿嘿！没问题！',
+                '笑一个！没事！'
+            ],
+            foundMagnet: [
+                '哈哈哈！秤好像有问题？',
+                '嘿嘿！不太对劲！',
+                '笑一个！你小子！'
+            ],
+            satisfied: [
+                '哈哈哈！好瓜！',
+                '嘿嘿嘿！不错！',
+                '笑一个！下次还来！'
+            ],
+            leave: ['哈哈哈！走了！', '嘿嘿！拜拜！', '笑一个！再见！']
+        }
+    },
+
+    // 你被骗了：Rickroll
+    rickroll: {
+        id: 'rickroll',
+        name: '你被骗了',
+        title: 'Never Gonna Give You Up',
+        imageUrl: 'images/customers/rickroll.jpg',
+        avatarUrl: 'images/customers/rickroll_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #AD1457 0%, #C2185B 50%, #D81B60 100%)',
+        svgAvatar: 'cool',
+        description: '经典Rickroll整蛊',
+        memeSource: 'Rick Astley《Never Gonna Give You Up》',
+        memeExplain: '源自2007年4chan论坛的整蛊行为，发布虚假链接诱导他人点击，结果跳转到英国歌手Rick Astley的《Never Gonna Give You Up》MV。2008年扩散到YouTube，2009年前后传入B站，成为最经典的网络整蛊梗之一，"你被骗了"是网友发现真相后的常用调侃。',
+        suspicion: 0.5,
+        difficulty: 'medium',
+        mood: 'sly',
+        priceSensitivity: 0.4,
+        preferredTypes: ['seedless', 'qilin'],
+        dialogs: {
+            greet: [
+                '嘿，来买瓜啦~♪',
+                '你被骗了！哈哈！',
+                '点击这里有惊喜哦~'
+            ],
+            choose: [
+                '推荐无子的哦~♪',
+                '麒麟瓜！经典之选！',
+                '点这里！就这个！'
+            ],
+            confirm: [
+                '确认！你不会后悔的~♪',
+                '点击这里！确认！',
+                '你不会失望的~'
+            ],
+            foundRaw: [
+                '你又被骗了~♪',
+                '惊喜不？生瓜！',
+                'Never gonna give you up~'
+            ],
+            foundMagnet: [
+                '秤上的小把戏~♪',
+                '你发现了！',
+                '你又没被骗到~'
+            ],
+            satisfied: [
+                '好瓜~♪',
+                '你不会后悔的！',
+                'Never gonna let you down~'
+            ],
+            leave: ['你被骗了！再见！', 'Never gonna say goodbye~', '♪~']
+        }
+    },
+
+    // 猛男舞团
+    mengnan: {
+        id: 'mengnan',
+        name: '猛男舞团',
+        title: '土味新宝岛',
+        imageUrl: 'images/customers/mengnan.jpg',
+        avatarUrl: 'images/customers/mengnan_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #D84315 0%, #E64A19 50%, #F4511E 100%)',
+        svgAvatar: 'happy',
+        description: '猛男必跳新宝岛',
+        memeSource: 'B站·猛男必跳新宝岛',
+        memeExplain: '源自B站"猛男必跳新宝岛"系列活动，由各种猛男（肌肉男、工地小哥、大爷大妈）翻跳日本组合FUNKY MONKEY BABYS的《新宝岛》，因强烈的反差萌和魔性的舞步在B站爆火。该活动成为B站年度现象级梗，每隔一段时间就会有一波猛男翻跳视频涌现。',
+        suspicion: 0.15,
+        difficulty: 'easy',
+        mood: 'happy',
+        priceSensitivity: 0.3,
+        preferredTypes: ['normal', 'black'],
+        dialogs: {
+            greet: [
+                '哟吼！猛男来买瓜啦！',
+                '来跳一段！买瓜！',
+                '新宝岛！老板来啦！'
+            ],
+            choose: [
+                '随便！猛男不挑！',
+                '本地瓜！跟上节奏！',
+                '黑美人！跳舞！'
+            ],
+            confirm: [
+                'OK！跳起来！',
+                '确认！新宝岛！',
+                '嘿吼！称吧！'
+            ],
+            foundRaw: [
+                '生瓜？无所谓！',
+                '猛男什么都吃！',
+                '继续跳！'
+            ],
+            foundMagnet: [
+                '诶？',
+                '这秤？',
+                '嗯？'
+            ],
+            satisfied: [
+                '好瓜！继续跳！',
+                '新宝岛认证！',
+                '猛男满意！'
+            ],
+            leave: ['猛男撤退！', '继续跳舞！', '下次还来！']
+        }
+    },
+
+    // 哥谭噩梦：小丑
+    gotham: {
+        id: 'gotham',
+        name: '哥谭噩梦',
+        title: '犯罪王子',
+        imageUrl: 'images/customers/gotham.jpg',
+        avatarUrl: 'images/customers/gotham_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #4A148C 0%, #6A1B9A 50%, #7B1FA2 100%)',
+        svgAvatar: 'angry',
+        description: 'Why so serious?',
+        memeSource: '电影《蝙蝠侠：黑暗骑士》·希斯·莱杰',
+        memeExplain: '出自2008年诺兰执导的《蝙蝠侠：黑暗骑士》，希斯·莱杰饰演的小丑成为影史经典反派。其扭曲的笑容、疯狂的行为和"Why so serious?"等台词被大量截图、做成表情包。"小丑竟是我自己"更是成为B站经典语录，相关二创持续至今。',
+        suspicion: 0.75,
+        difficulty: 'hard',
+        mood: 'angry',
+        priceSensitivity: 0.3,
+        preferredTypes: ['black', '8424'],
+        dialogs: {
+            greet: [
+                'Why so serious? 买瓜。',
+                '嘿嘿嘿……老板。',
+                '我来给你讲个笑话。'
+            ],
+            choose: [
+                '黑美人，黑暗的颜色。',
+                '8424，混乱的代号。',
+                '就这个，像我的笑容。'
+            ],
+            confirm: [
+                '称吧，精确到克。',
+                '我看着呢。',
+                '称。'
+            ],
+            foundRaw: [
+                '嘿嘿……生瓜也是一种艺术。',
+                '我喜欢混乱。',
+                '不愉快，但有趣。'
+            ],
+            foundMagnet: [
+                '你骗不了我！',
+                '你低估了小丑！',
+                '你的把戏太低级了！'
+            ],
+            satisfied: [
+                'Good joke. 不错。',
+                '这瓜让我微笑。',
+                '你通过了小丑的测试。'
+            ],
+            leave: ['Why so serious? 再见。', '嘿嘿嘿……', '笑一个再见。']
+        }
+    },
+
+    // 0元购：拼多多
+    lingyuan: {
+        id: 'lingyuan',
+        name: '0元购',
+        title: '白嫖大师',
+        imageUrl: 'images/customers/lingyuan.jpg',
+        avatarUrl: 'images/customers/lingyuan_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #E91E63 0%, #F06292 50%, #F48FB1 100%)',
+        svgAvatar: 'sly',
+        description: '砍一刀0元带走',
+        memeSource: '拼多多·砍一刀0元购',
+        memeExplain: '源自拼多多"砍一刀免费拿"等0元购营销活动，邀请好友助力砍价、天天领现金等套路让用户深恶痛绝。"你已经被好友邀请加入砍价大队""就差0.01%了"等话术成为网络经典吐槽。相关表情包和段子也广泛流传于各大平台。',
+        suspicion: 0.8,
+        difficulty: 'hard',
+        mood: 'sly',
+        priceSensitivity: 0.95,
+        preferredTypes: ['seedless', 'qilin'],
+        dialogs: {
+            greet: [
+                '老板，我0元购个瓜。',
+                '帮我砍一刀，免费拿！',
+                '再砍一刀就免费了！'
+            ],
+            choose: [
+                '无子的！0元！',
+                '麒麟瓜！免费！',
+                '就这个！砍一刀！'
+            ],
+            confirm: [
+                '就差0.01%了！',
+                '免费！就差最后一刀！',
+                '确认！0元！'
+            ],
+            foundRaw: [
+                '生瓜也是免费的！',
+                '0元不亏！',
+                '免费就是好！'
+            ],
+            foundMagnet: [
+                '骗子！我要举报！',
+                '砍你一刀！',
+                '你骗我！差评！'
+            ],
+            satisfied: [
+                '好瓜！下次还0元！',
+                '免费就是香！',
+                '继续砍！'
+            ],
+            leave: ['0元走了！', '继续砍！', '邀请好友！']
+        }
+    },
+
+    // 马保国
+    mabaoguo: {
+        id: 'mabaoguo',
+        name: '马保国',
+        title: '混元形意太极',
+        imageUrl: 'images/customers/mabaoguo.jpg',
+        avatarUrl: 'images/customers/mabaoguo_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #5D4037 0%, #6D4C41 50%, #795548 100%)',
+        svgAvatar: 'old',
+        description: '闪电五连鞭掌门',
+        memeSource: '浑元形意太极拳掌门·马保国',
+        memeExplain: '马保国是"浑元形意太极拳"掌门人，2020年5月在比武中被30秒KO后接受采访，控诉"年轻人不讲武德""耗子尾汁"（好自为之的谐音），采访视频在B站爆红。"闪电五连鞭""接化发""传统功夫讲究点到为止"等也成为B站鬼畜经典素材，相关二创持续至今。',
+        suspicion: 0.5,
+        difficulty: 'medium',
+        mood: 'neutral',
+        priceSensitivity: 0.6,
+        preferredTypes: ['normal', 'qilin'],
+        dialogs: {
+            greet: [
+                '年轻人，我劝你耗子尾汁。',
+                '老板，传统功夫讲究点到为止。',
+                '我是混元形意太极掌门。'
+            ],
+            choose: [
+                '本地瓜，接化发！',
+                '麒麟瓜，接！',
+                '就这个，化！'
+            ],
+            confirm: [
+                '称吧，闪电五连鞭！',
+                '点到为止。',
+                '确认。'
+            ],
+            foundRaw: [
+                '这瓜不讲武德！',
+                '年轻人，耗子尾汁！',
+                '生瓜？我要发功了！'
+            ],
+            foundMagnet: [
+                '你这秤不讲武德！',
+                '年轻人！耗子尾汁！',
+                '骗我？我要发功！'
+            ],
+            satisfied: [
+                '好瓜！传统功夫！',
+                '讲究！',
+                '点到为止。'
+            ],
+            leave: ['耗子尾汁！', '告辞！', '点到为止！']
+        }
+    },
+
+    // KFC老爷爷
+    kfc: {
+        id: 'kfc',
+        name: 'KFC老爷爷',
+        title: '桑德斯上校',
+        imageUrl: 'images/customers/kfc.jpg',
+        avatarUrl: 'images/customers/kfc_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #B71C1C 0%, #C62828 50%, #D32F2F 100%)',
+        svgAvatar: 'old',
+        description: '疯狂星期四V我50',
+        memeSource: '肯德基·疯狂星期四文学',
+        memeExplain: '肯德基创始人哈兰·桑德斯的形象因"疯狂星期四"营销活动在国内爆火。每到周四，网友就会编造各种离谱故事，最后神转折"今天疯狂星期四，V我50"。该梗在2022年起持续刷屏各大平台，相关文学创作成为独特的网络文化现象。',
+        suspicion: 0.4,
+        difficulty: 'medium',
+        mood: 'sly',
+        priceSensitivity: 0.7,
+        preferredTypes: ['seedless', 'qilin', '8424'],
+        dialogs: {
+            greet: [
+                '疯狂星期四，V我50买个瓜。',
+                '今天疯狂星期四！',
+                '老板，来个瓜，V我50送你。'
+            ],
+            choose: [
+                '无子的！星期四特惠！',
+                '麒麟瓜！疯狂价！',
+                '8424！今天特价！'
+            ],
+            confirm: [
+                '确认！疯狂星期四！',
+                'OK！',
+                '就这个！'
+            ],
+            foundRaw: [
+                '生瓜？我不卖生瓜。',
+                '嗐。',
+                '不愉快。'
+            ],
+            foundMagnet: [
+                'V我50我举报你。',
+                '骗我？疯狂骗子！',
+                '不讲武德！'
+            ],
+            satisfied: [
+                '好瓜！疯狂星期四认证！',
+                'V我50下次还来！',
+                '不错！'
+            ],
+            leave: ['疯狂星期四！V我50！', '再见！', '下次见！']
+        }
+    },
+
+    // 黑人抬棺
+    heiren: {
+        id: 'heiren',
+        name: '黑人抬棺',
+        title: '加纳舞团',
+        imageUrl: 'images/customers/heiren.jpg',
+        avatarUrl: 'images/customers/heiren_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #212121 0%, #424242 50%, #616161 100%)',
+        svgAvatar: 'cool',
+        description: '专业团队，喜庆葬礼',
+        memeSource: '加纳·抬棺舞',
+        memeExplain: '源自加纳的传统抬棺舞，一群黑人小哥扛着棺材跳舞的视频在2020年因新冠疫情在全球爆火。视频中葬礼的氛围被欢快的舞蹈和电子音乐颠覆，被网友制作成各种"送别"表情包。B站也有大量二次创作，"黑人抬棺"成为"欢送"系列表情包的代名词。',
+        suspicion: 0.25,
+        difficulty: 'easy',
+        mood: 'happy',
+        priceSensitivity: 0.4,
+        preferredTypes: ['black', 'normal'],
+        dialogs: {
+            greet: [
+                '专业团队来买瓜！',
+                '老板，要不要来一段？',
+                '今天要送一个走！'
+            ],
+            choose: [
+                '黑美人！颜色对！',
+                '本地瓜！走起！',
+                '随便！抬着走！'
+            ],
+            confirm: [
+                'OK！抬起来！',
+                '走起！',
+                '确认！'
+            ],
+            foundRaw: [
+                '生瓜？抬走！',
+                '没事！',
+                '喜事变丧事！'
+            ],
+            foundMagnet: [
+                '这秤？抬走！',
+                '不对劲！',
+                '你小子！'
+            ],
+            satisfied: [
+                '好瓜！专业认证！',
+                '好！抬走！',
+                '不错！'
+            ],
+            leave: ['专业团队撤退！', '抬着走了！', '下一个！']
+        }
+    },
+
+    // 阿米诺斯
+    amino: {
+        id: 'amino',
+        name: '阿米诺斯',
+        title: '意大利老头',
+        imageUrl: 'images/customers/amino.jpg',
+        avatarUrl: 'images/customers/amino_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #FFA000 0%, #FFB300 50%, #FFC107 100%)',
+        svgAvatar: 'angry',
+        description: 'a mino，意大利语脏话',
+        memeSource: '老头环·意大利玩家',
+        memeExplain: '"A mino"是意大利语脏话（约等于"去你的"），源自《艾尔登法环》游戏中一位意大利玩家录制的愤怒reaction视频。他在游戏失败后用意大利语骂街，"a mino"成为其中传播最广的片段，被B站UP主翻译并二次创作，成为经典弹幕和表情包梗。',
+        suspicion: 0.6,
+        difficulty: 'medium',
+        mood: 'angry',
+        priceSensitivity: 0.7,
+        preferredTypes: ['8424', 'qilin'],
+        dialogs: {
+            greet: [
+                'A mino！老板！',
+                'A mino！这瓜怎么卖？',
+                '来买瓜！A mino！'
+            ],
+            choose: [
+                'A mino！8424！',
+                'A mino！麒麟！',
+                'A mino！就这个！'
+            ],
+            confirm: [
+                'A mino！称！',
+                'A mino！',
+                '确认！A mino！'
+            ],
+            foundRaw: [
+                'A mino！生瓜！',
+                'A mino！',
+                '气死我！A mino！'
+            ],
+            foundMagnet: [
+                'A mino！骗子！',
+                'A mino！差评！',
+                '气死！A mino！'
+            ],
+            satisfied: [
+                'A mino！好瓜！',
+                'A mino！',
+                'OK！A mino！'
+            ],
+            leave: ['A mino！走了！', 'A mino！', '再见！']
+        }
+    },
+
+    // 小鸟伏特加（刀哥部分前面已有daoge）
+    xiaoniao: {
+        id: 'xiaoniao',
+        name: '小鸟伏特加',
+        title: '黑山硬汉',
+        imageUrl: 'images/customers/xiaoniao.jpg',
+        avatarUrl: 'images/customers/xiaoniao_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #3E2723 0%, #4E342E 50%, #5D4037 100%)',
+        svgAvatar: 'cool',
+        description: '来这么高zbc！',
+        memeSource: '抖音·俄罗斯网红',
+        memeExplain: '源自抖音上一位模仿俄罗斯人喝酒的网红，他经常乱编各种俄罗斯酒名（伏特加、威士忌、香槟等），并配上夸张的喝酒姿势。其中"小鸟伏特加zbc""来这么高"等语句因无厘头和魔性表情在抖音和B站走红，相关表情包广为流传。',
+        suspicion: 0.35,
+        difficulty: 'easy',
+        mood: 'happy',
+        priceSensitivity: 0.5,
+        preferredTypes: ['black', 'normal'],
+        dialogs: {
+            greet: [
+                '来这么高！老板！',
+                '小鸟伏特加！买瓜！',
+                'zbc！来买瓜！'
+            ],
+            choose: [
+                '黑美人！来这么高！',
+                '本地瓜！zbc！',
+                '就这个！来这么高！'
+            ],
+            confirm: [
+                'OK！来这么高！',
+                'zbc！确认！',
+                '来！'
+            ],
+            foundRaw: [
+                '生瓜？来这么高！',
+                'zbc！',
+                '没事！来这么高！'
+            ],
+            foundMagnet: [
+                '这秤？zbc！',
+                '不对劲！来这么高！',
+                '你小子！'
+            ],
+            satisfied: [
+                '好瓜！来这么高！',
+                'zbc！',
+                '不错！'
+            ],
+            leave: ['来这么高！走了！', 'zbc！', '再见！']
+        }
+    },
+
+    // 香蕉君
+    xiangjiao: {
+        id: 'xiangjiao',
+        name: '香蕉君',
+        title: '魔性舞者',
+        imageUrl: 'images/customers/xiangjiao.jpg',
+        avatarUrl: 'images/customers/xiangjiao_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #FFEB3B 0%, #FBC02D 50%, #F9A825 100%)',
+        svgAvatar: 'happy',
+        description: '魔性舞蹈，表情包之王',
+        memeSource: '巴西·Ricardo Milos',
+        memeExplain: '香蕉君本名Ricardo Milos，巴西裔。因一支魔性的扭胯舞蹈视频在全球走红，国内B站鬼畜区大量使用其素材进行二次创作。"🍌"emoji与他的形象紧密绑定，相关表情包在各大平台广泛流传，甚至有"漫展请香蕉君结果请到假的"等经典梗。',
+        suspicion: 0.2,
+        difficulty: 'easy',
+        mood: 'happy',
+        priceSensitivity: 0.3,
+        preferredTypes: ['normal', 'seedless'],
+        dialogs: {
+            greet: [
+                '🍌！老板来买瓜！',
+                '香蕉君来啦！',
+                'Hey hey！来买瓜！'
+            ],
+            choose: [
+                '随便！香蕉君不挑！',
+                '本地瓜！OK！',
+                '无子的！来一个！'
+            ],
+            confirm: [
+                '🍌！确认！',
+                'OK！',
+                '耶！'
+            ],
+            foundRaw: [
+                '🍌！没事！',
+                '生瓜也甜！',
+                'OK！'
+            ],
+            foundMagnet: [
+                '诶？',
+                '不太对劲？',
+                '🍌？'
+            ],
+            satisfied: [
+                '🍌！好瓜！',
+                'Nice！',
+                'OK！下次见！'
+            ],
+            leave: ['🍌！再见！', 'Bye！', '下次还来！']
+        }
+    },
+
+    // Van：拯救大兵瑞恩
+    vanr: {
+        id: 'vanr',
+        name: 'Van',
+        title: '子弹打不穿的男人',
+        imageUrl: 'images/customers/vanr.jpg',
+        avatarUrl: 'images/customers/vanr_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #388E3C 100%)',
+        svgAvatar: 'cool',
+        description: '这子弹怎么穿不透我？',
+        memeSource: '电影《拯救大兵瑞恩》',
+        memeExplain: '出自斯皮尔伯格执导的经典战争电影《拯救大兵瑞恩》。片中Van（万斯）上士被德军近距离射中数枪却因打火机挡住子弹而幸存的桥段，因戏剧性的巧合被B站UP主做成鬼畜视频和表情包。Van因此成为"穿甲弹打不穿的男人"，相关二创广为流传。',
+        suspicion: 0.4,
+        difficulty: 'medium',
+        mood: 'cool',
+        priceSensitivity: 0.5,
+        preferredTypes: ['seedless', 'qilin'],
+        dialogs: {
+            greet: [
+                '老板，子弹打不穿我。',
+                'Van来了！',
+                '这瓜摊，安全。'
+            ],
+            choose: [
+                '无子的，防弹。',
+                '麒麟瓜，配得上我。',
+                '就这个。'
+            ],
+            confirm: [
+                '称吧。',
+                'OK。',
+                '确认。'
+            ],
+            foundRaw: [
+                '生瓜？穿不透。',
+                '没事。',
+                '无所谓。'
+            ],
+            foundMagnet: [
+                '你的把戏穿不透我。',
+                '我中过子弹，这不算什么。',
+                '小心点。'
+            ],
+            satisfied: [
+                'Good.',
+                '不错。',
+                'OK。'
+            ],
+            leave: ['再见。', '走了。', '下次见。']
+        }
+    },
+
+    // 野兽先辈
+    yeshou: {
+        id: 'yeshou',
+        name: '野兽先辈',
+        title: '四十八小时',
+        imageUrl: 'images/customers/yeshou.jpg',
+        avatarUrl: 'images/customers/yeshou_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #37474F 0%, #455A64 50%, #546E7A 100%)',
+        svgAvatar: 'cool',
+        description: '四十八小时真男人',
+        memeSource: '日本电影《真夏の夜の银梦》',
+        memeExplain: '出自日本电影《真夏の夜の银梦》（银梦），野兽先辈（田所浩二）是其中一位"演技很好"的演员。该电影因大量荒诞且具有冲击性的内容在B站鬼畜区广泛传播，"野兽先辈""四十八小时""两个戒指"等成为经典梗，被大量二创和再演绎。',
+        suspicion: 0.55,
+        difficulty: 'hard',
+        mood: 'cool',
+        priceSensitivity: 0.4,
+        preferredTypes: ['8424', 'black'],
+        dialogs: {
+            greet: [
+                '四十八小时！买瓜！',
+                '野兽先辈来了！',
+                '老板。'
+            ],
+            choose: [
+                '8424！',
+                '黑美人！',
+                '就这个。'
+            ],
+            confirm: [
+                '称。',
+                'OK。',
+                '确认。'
+            ],
+            foundRaw: [
+                '生瓜？',
+                '无所谓。',
+                '行。'
+            ],
+            foundMagnet: [
+                '你不对劲。',
+                '我中过更多。',
+                '小心。'
+            ],
+            satisfied: [
+                '好。',
+                '不错。',
+                'OK。'
+            ],
+            leave: ['走了。', '再见。', '下次见。']
+        }
+    },
+
+    // 大力王
+    daliwang: {
+        id: 'daliwang',
+        name: '大力王',
+        title: '提莫菊花',
+        imageUrl: 'images/customers/daliwang.jpg',
+        avatarUrl: 'images/customers/daliwang_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #FF6F00 0%, #FF8F00 50%, #FFA000 100%)',
+        svgAvatar: 'happy',
+        description: '你好这里是RockyWu',
+        memeSource: '健美圈·RockyWu',
+        memeExplain: '大力王本名RockyWu（吴龙），早期健美圈视频因夸张的肌肉和魔性的表情在B站走红。其视频中"你好这里是RockyWu健美圈""菊花盛开"等独特用语被网友大量传播和二次创作。其表情包在B站拥有极高的人气，是经典的"难绷"系列表情。',
+        suspicion: 0.25,
+        difficulty: 'easy',
+        mood: 'happy',
+        priceSensitivity: 0.4,
+        preferredTypes: ['black', 'normal'],
+        dialogs: {
+            greet: [
+                '你好这里是RockyWu健美圈！',
+                '老板！大力王来买瓜！',
+                '嗬！来一个！'
+            ],
+            choose: [
+                '黑美人！给力！',
+                '本地瓜！',
+                '就这个！'
+            ],
+            confirm: [
+                'OK！称！',
+                '嗬！',
+                '确认！'
+            ],
+            foundRaw: [
+                '生瓜？无所谓！',
+                '嗬！',
+                '大力王什么都吃！'
+            ],
+            foundMagnet: [
+                '诶？',
+                '不对劲？',
+                '嗬？'
+            ],
+            satisfied: [
+                '好瓜！',
+                '给力！',
+                '嗬！'
+            ],
+            leave: ['走了！', '下次见！', '大力王撤退！']
+        }
+    },
+
+    // 摇摆羊
+    yaobai: {
+        id: 'yaobai',
+        name: '摇摆羊',
+        title: '怎么这么拉了',
+        imageUrl: 'images/customers/yaobai.jpg',
+        avatarUrl: 'images/customers/yaobai_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #F8BBD0 0%, #F48FB1 50%, #EC407A 100%)',
+        svgAvatar: 'cool',
+        description: '哟哟哟这不是摇摆羊吗',
+        memeSource: '抖音·搞笑视频',
+        memeExplain: '源自抖音上一段搞笑视频：一位女生对着一位准备跳舞的小伙子阴阳怪气地说"呦呦呦，这不是摇摆羊吗，怎么几天不见这么拉了"，小伙子回怼"滚"。该句式因魔性的语气和搞笑的互动被网友大量模仿和二次创作，成为阴阳怪气的经典模板。',
+        suspicion: 0.4,
+        difficulty: 'medium',
+        mood: 'cool',
+        priceSensitivity: 0.5,
+        preferredTypes: ['normal', 'seedless', 'qilin'],
+        dialogs: {
+            greet: [
+                '哟哟哟，这不是老板吗？怎么几天不见这么拉了。',
+                '嗬！摇摆羊来买瓜啦！',
+                '滚……开玩笑的，老板来买个瓜。'
+            ],
+            choose: [
+                '随便来个，别这么拉。',
+                '本地瓜，跟上节奏！',
+                '无子西瓜，摇摆起来！'
+            ],
+            confirm: [
+                '就这个，摇摆！',
+                'OK！',
+                '确认！'
+            ],
+            foundRaw: [
+                '生瓜？滚！',
+                '怎么这么拉了？',
+                '你这瓜不太行啊。'
+            ],
+            foundMagnet: [
+                '这秤？哟哟哟，这么拉。',
+                '不对劲！',
+                '老板你做手脚？'
+            ],
+            satisfied: [
+                '好瓜！摇摆认证！',
+                '不错嘛，没这么拉。',
+                '行，下次还来。'
+            ],
+            leave: ['摇摆走了！', '回见！', '下次别这么拉了！']
+        }
+    },
+
+    // 冬泳怪鸽
+    dongyong: {
+        id: 'dongyong',
+        name: '冬泳怪鸽',
+        title: '奥利给',
+        imageUrl: 'images/customers/dongyong.jpg',
+        avatarUrl: 'images/customers/dongyong_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #00ACC1 0%, #00BCD4 50%, #26C6DA 100%)',
+        svgAvatar: 'happy',
+        description: '我们遇到什么困难也不要怕',
+        memeSource: '快手·冬泳怪鸽',
+        memeExplain: '出自快手主播"冬泳怪鸽"（朝阳大爷），他经常在视频开头大喊"我们遇到什么困难也不要怕，微笑着面对它！加油！奥利给！"，结尾则虔诚地说"感谢大自然赐予我的一切"。该段视频因其激昂的语气和强烈的反差感在B站爆红，"奥利给"成为经典正能量梗。',
+        suspicion: 0.3,
+        difficulty: 'easy',
+        mood: 'happy',
+        priceSensitivity: 0.4,
+        preferredTypes: ['black', 'normal'],
+        dialogs: {
+            greet: [
+                '我们遇到什么困难也不要怕！老板！',
+                '加油！奥利给！买瓜！',
+                '感谢大自然赐予我……一个瓜！'
+            ],
+            choose: [
+                '黑美人！奥利给！',
+                '本地瓜！加油！',
+                '就这个！微笑着面对它！'
+            ],
+            confirm: [
+                '确认！奥利给！',
+                '好！加油！',
+                'OK！'
+            ],
+            foundRaw: [
+                '生瓜？奥利给！也能吃！',
+                '没事！加油！',
+                '微笑着面对它！'
+            ],
+            foundMagnet: [
+                '这秤？加油！',
+                '奥利给！',
+                '老板要微笑面对！'
+            ],
+            satisfied: [
+                '好瓜！感谢大自然！',
+                '奥利给！',
+                '加油！下次还来！'
+            ],
+            leave: ['奥利给！走了！', '感谢大自然！', '加油！回见！']
+        }
+    },
+
+    // HIM
+    him: {
+        id: 'him',
+        name: 'HIM',
+        title: '凋零之主',
+        imageUrl: 'images/customers/him.jpg',
+        avatarUrl: 'images/customers/him_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #000000 0%, #212121 50%, #424242 100%)',
+        svgAvatar: 'angry',
+        description: '我的世界恐怖神话',
+        memeSource: '《我的世界》Minecraft·HIM传说',
+        memeExplain: 'HIM（Herobrine In Minecraft）是《我的世界》中流传最广的都市传说之一。玩家声称在游戏中遇到了一个有白色发光眼睛、酷似Steve的角色。Him因各种恐怖故事和同人动画在B站广为传播，成为MC文化中的经典恐怖形象，相关二创和解读视频非常多。',
+        suspicion: 0.85,
+        difficulty: 'hard',
+        mood: 'angry',
+        priceSensitivity: 0.3,
+        preferredTypes: ['black', '8424'],
+        dialogs: {
+            greet: [
+                '……',
+                '我是Him。',
+                '白色的眼睛……'
+            ],
+            choose: [
+                '黑美人。',
+                '8424。',
+                '……就这个。'
+            ],
+            confirm: [
+                '确认。',
+                '……',
+                'OK。'
+            ],
+            foundRaw: [
+                '……生瓜。',
+                '不满意。',
+                '……'
+            ],
+            foundMagnet: [
+                '你骗不了Him。',
+                '……你的把戏我看穿了。',
+                '白色的眼睛注视着你。'
+            ],
+            satisfied: [
+                '……好。',
+                '我不会再来了。',
+                '……'
+            ],
+            leave: ['……再见。', '我走了。', '……']
+        }
+    },
+
+    // 蓝蓝路
+    lanlanlu: {
+        id: 'lanlanlu',
+        name: '蓝蓝路',
+        title: '麦当劳叔叔',
+        imageUrl: 'images/customers/lanlanlu.jpg',
+        avatarUrl: 'images/customers/lanlanlu_a.jpg',
+        fallbackColor: 'linear-gradient(135deg, #FFEB3B 0%, #FFC107 50%, #FF9800 100%)',
+        svgAvatar: 'sly',
+        description: 'らんらんるー',
+        memeSource: '日本麦当劳广告·麦当劳叔叔',
+        memeExplain: '源自麦当劳在日本播出的"麦当劳叔叔的小秘密"系列广告，麦当劳叔叔在广告中做着奇怪的手势说着"らんらんるー"（蓝蓝路）。该广告被B站UP主大量恶搞和二次创作，加入"米田共""六回捡"等鬼畜台词，成为鬼畜全明星成员之一，相关视频播放量极高。',
+        suspicion: 0.5,
+        difficulty: 'medium',
+        mood: 'sly',
+        priceSensitivity: 0.5,
+        preferredTypes: ['seedless', 'qilin'],
+        dialogs: {
+            greet: [
+                '蓝蓝路~买瓜啦！',
+                'らんらんるー！老板！',
+                '麦当劳叔叔来买瓜！'
+            ],
+            choose: [
+                '无子的！蓝蓝路！',
+                '麒麟瓜！らんらんるー！',
+                '就这个！'
+            ],
+            confirm: [
+                '确认！蓝蓝路！',
+                'OK！',
+                'らんらんるー！'
+            ],
+            foundRaw: [
+                '米田共！生瓜！',
+                '蓝蓝路！不行！',
+                '六回捡！'
+            ],
+            foundMagnet: [
+                '这秤？六回捡！',
+                '不对劲！',
+                '蓝蓝路！'
+            ],
+            satisfied: [
+                '好瓜！蓝蓝路！',
+                'らんらんるー！',
+                'OK！'
+            ],
+            leave: ['蓝蓝路！再见！', 'らんらんるー！', '下次见！']
+        }
     }
 };
 

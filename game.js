@@ -52,7 +52,7 @@ class Game {
             shelfExpansion: 0
         };
 
-        this.customerPool = ['sidekickBlack', 'sidekickStrong', 'sidekickYoung', 'cyclist', 'oldSpectator', 'auntie', 'peerVendor', 'cook', 'genghisChicken', 'jiege', 'liuHaizhu', 'zhugeliang', 'henry', 'fuehrer', 'jinkela', 'sunxiaochuan', 'dailige', 'shenying', 'lubenwei', 'daoge', 'laoba', 'huge', 'shiye'];
+        this.customerPool = ['sidekickBlack', 'sidekickStrong', 'sidekickYoung', 'cyclist', 'oldSpectator', 'auntie', 'peerVendor', 'cook', 'genghisChicken', 'jiege', 'liuHaizhu', 'zhugeliang', 'henry', 'fuehrer', 'jinkela', 'sunxiaochuan', 'dailige', 'shenying', 'lubenwei', 'daoge', 'laoba', 'huge', 'shiye', 'yssl', 'pineapple', 'yingliu', 'arnold', 'tanjing', 'jinguan', 'rickroll', 'mengnan', 'gotham', 'lingyuan', 'mabaoguo', 'kfc', 'heiren', 'amino', 'xiaoniao', 'xiangjiao', 'vanr', 'yeshou', 'daliwang', 'yaobai', 'dongyong', 'him', 'lanlanlu'];
 
         // 每日市场波动：某些瓜种当天价格涨跌
         this.marketTrends = {};

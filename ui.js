@@ -380,16 +380,20 @@ class UI {
         uniqueTypes.forEach((type, index) => {
             const customer = CUSTOMERS[type];
             if (!customer) return;
-            // 前3位顾客立即预加载，其余逐步延迟
-            const delay = index < 3 ? 0 : (index - 2) * 200;
-            setTimeout(() => {
-                if (customer.imageUrl) {
-                    this._preloadSingleImage(type, customer.imageUrl, 'full');
-                }
-                if (customer.avatarUrl) {
+            // 头像优先加载（体积小、入场必需），全身像延后
+            const avatarDelay = index === 0 ? 0 : Math.min(index * 80, 400);
+            const fullDelay = avatarDelay + 120;
+
+            if (customer.avatarUrl) {
+                setTimeout(() => {
                     this._preloadSingleImage(type + '_avatar', customer.avatarUrl, 'avatar');
-                }
-            }, delay);
+                }, avatarDelay);
+            }
+            if (customer.imageUrl) {
+                setTimeout(() => {
+                    this._preloadSingleImage(type, customer.imageUrl, 'full');
+                }, fullDelay);
+            }
         });
     }
 
@@ -838,9 +842,11 @@ class UI {
             fallback.style.opacity = '1';
 
             let loadFinished = false;
+            let finishedAt = 0;
             const finishLoad = () => {
                 if (loadFinished) return;
                 loadFinished = true;
+                finishedAt = Date.now();
                 imgEl.classList.add('loaded');
                 fallback.style.display = 'none';
                 fallback.style.opacity = '0';
@@ -859,15 +865,30 @@ class UI {
 
             imgEl.onload = finishLoad;
             imgEl.onerror = onError;
-            const timeoutId = setTimeout(() => {
-                if (!loadFinished) onError();
-            }, 15000);
+
             if (customer.imageUrl) {
                 imgEl.src = customer.imageUrl;
             } else {
-                clearTimeout(timeoutId);
                 onError();
             }
+
+            // 容错检查：部分浏览器对HTTP缓存图片可能不触发 onload
+            const startAt = Date.now();
+            const pollTimer = setInterval(() => {
+                if (loadFinished) {
+                    clearInterval(pollTimer);
+                    return;
+                }
+                if (imgEl.complete && imgEl.naturalWidth > 0) {
+                    clearInterval(pollTimer);
+                    finishLoad();
+                    return;
+                }
+                if (Date.now() - startAt > 15000) {
+                    clearInterval(pollTimer);
+                    onError();
+                }
+            }, 150);
         }
 
         // 强哥模式
@@ -4814,42 +4835,72 @@ class UI {
             avatarContainer.innerHTML = `<div class="dialogue-avatar-fallback" style="background:${customer.fallbackColor || '#555'}">${customer.name?.charAt(0) || '?'}</div>`;
         };
 
-        const avatarUrl = customer.avatarUrl || customer.imageUrl;
-        if (avatarUrl) {
-            // 统一使用_getCachedImageUrl取缓存（兼容dataURL和Image对象）
-            const avatarCacheKey = (customer.avatarUrl ? customer.id + '_avatar' : customer.id);
-            const cachedUrl = this._getCachedImageUrl(avatarCacheKey);
-
-            avatarContainer.classList.add('dialogue-avatar-loading');
-            const img = document.createElement('img');
-            img.alt = customer.name || '顾客';
-            img.className = 'dialogue-avatar-img';
-
-            if (cachedUrl) {
-                // 已缓存直接渲染
-                avatarContainer.classList.remove('dialogue-avatar-loading');
-                img.src = cachedUrl;
-                avatarContainer.appendChild(img);
-            } else {
-                let loaded = false;
-                const timeoutId = setTimeout(() => {
-                    if (!loaded) renderFallback();
-                }, 15000);
-                img.onload = () => {
-                    loaded = true;
-                    clearTimeout(timeoutId);
-                    avatarContainer.classList.remove('dialogue-avatar-loading');
-                };
-                img.onerror = () => {
-                    clearTimeout(timeoutId);
-                    renderFallback();
-                };
-                img.src = avatarUrl;
+        const finalizeImg = (img) => {
+            avatarContainer.classList.remove('dialogue-avatar-loading');
+            if (img && img.src) {
+                avatarContainer.innerHTML = '';
                 avatarContainer.appendChild(img);
             }
-        } else {
+        };
+
+        const avatarUrl = customer.avatarUrl || customer.imageUrl;
+        if (!avatarUrl) {
             renderFallback();
+            return;
         }
+
+        const avatarCacheKey = (customer.avatarUrl ? customer.id + '_avatar' : customer.id);
+        const cachedUrl = this._getCachedImageUrl(avatarCacheKey);
+
+        avatarContainer.classList.add('dialogue-avatar-loading');
+        const img = document.createElement('img');
+        img.alt = customer.name || '顾客';
+        img.className = 'dialogue-avatar-img';
+        img.decoding = 'async';
+
+        let done = false;
+        let timeoutId = null;
+        const finish = (useFallback) => {
+            if (done) return;
+            done = true;
+            if (timeoutId) clearTimeout(timeoutId);
+            if (useFallback) {
+                renderFallback();
+            } else {
+                finalizeImg(img);
+            }
+        };
+
+        img.onload = () => finish(false);
+        img.onerror = () => {
+            if (cachedUrl && img.src !== cachedUrl && img.src !== customer.avatarUrl) {
+                // 回退到备用URL重试
+                return;
+            }
+            finish(true);
+        };
+
+        img.src = cachedUrl || avatarUrl;
+
+        // 容错：浏览器可能对已缓存图片不触发 onload，检查 complete 属性
+        // 同时设置最大超时，防止永久闪烁
+        const startAt = Date.now();
+        const checkInterval = setInterval(() => {
+            if (done) {
+                clearInterval(checkInterval);
+                return;
+            }
+            if (img.complete && img.naturalWidth > 0) {
+                clearInterval(checkInterval);
+                finish(false);
+                return;
+            }
+            // 15 秒兜底：显示真实失败或降级
+            if (Date.now() - startAt > 15000) {
+                clearInterval(checkInterval);
+                finish(true);
+            }
+        }, 150);
     }
 
     // ===== 成就弹窗 =====

@@ -2136,12 +2136,24 @@ class UI {
             if (tipText) tipText.textContent = tips[tipIndex];
         }, 3500) : null;
 
-        // 预加载所有顾客图片
-        const imageTasks = this._collectAllImageTasks();
-        const totalImages = imageTasks.length;
-        const customerCount = Math.floor(totalImages / 2);
+        // 提前初始化游戏模式以获取当日顾客队列
+        this.game.startMode(mode);
+
+        // 只预加载当天前5位顾客的图片（优先级最高，阻塞加载）
+        const PRIORITY_COUNT = 5;
+        const dayQueue = this.game._dayCustomerQueue || [];
+        const priorityTypes = [...new Set(dayQueue.slice(0, PRIORITY_COUNT))];
+        const priorityTasks = [];
+        priorityTypes.forEach(type => {
+            const c = CUSTOMERS[type];
+            if (!c) return;
+            // 头像优先（体积小、入场必需）
+            if (c.avatarUrl) priorityTasks.push({ cacheKey: type + '_avatar', url: c.avatarUrl, type: 'avatar' });
+            if (c.imageUrl) priorityTasks.push({ cacheKey: type, url: c.imageUrl, type: 'full' });
+        });
+
+        const totalPriority = priorityTasks.length || 1;
         let loadedCount = 0;
-        let failedCount = 0;
         let lastLineIndex = -1;
         let loadingDone = false;
         let _skipBtn = null;
@@ -2152,13 +2164,12 @@ class UI {
             if (tipInterval) clearInterval(tipInterval);
             if (_skipBtn) _skipBtn.remove();
             progressBar.style.width = '100%';
-            const readyCount = Math.floor(loadedCount / 2);
-            modeDesc.textContent = `${readyCount} 位顾客已就位，准备出摊！`;
+            modeDesc.textContent = '准备出摊！';
             setTimeout(() => {
                 screen.classList.add('hidden');
                 setTimeout(() => { screen.style.display = 'none'; }, 400);
-                this._enterGameMode(mode);
-            }, 600);
+                this._enterGameModeDirect(mode);
+            }, 400);
         };
 
         // 更新加载台词
@@ -2171,19 +2182,14 @@ class UI {
             modeDesc.textContent = loadingLines[lineIndex];
         };
 
-        const onImageLoaded = (success) => {
-            if (success) loadedCount++;
-            else failedCount++;
-            const finished = loadedCount + failedCount;
-            const progress = Math.round((finished / totalImages) * 100);
-            progressBar.style.width = `${progress}%`;
-            // 每加载5张图片换一次台词
-            if (finished % 5 === 0 || loadedCount % 10 === 0) {
-                updateLoadLine();
-            }
+        const onPriorityLoaded = () => {
+            loadedCount++;
+            const progress = Math.round((loadedCount / totalPriority) * 100);
+            progressBar.style.width = `${Math.min(progress, 95)}%`;
+            if (loadedCount % 3 === 0) updateLoadLine();
         };
 
-        // 添加"跳过"按钮
+        // 添加"直接开始"按钮
         const skipBtn = document.createElement('button');
         skipBtn.textContent = '直接开始';
         skipBtn.style.cssText = 'position:absolute;bottom:15px;right:20px;padding:6px 18px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:6px;color:#ccc;font-size:13px;cursor:pointer;z-index:10;';
@@ -2193,18 +2199,43 @@ class UI {
         screen.appendChild(skipBtn);
         _skipBtn = skipBtn;
 
-        // 启动所有图片预加载，每张图片最多等10秒
-        const loadPromises = imageTasks.map(task => {
+        // 启动优先图片加载，每张最多等8秒
+        const priorityPromises = priorityTasks.map(task => {
             const loadP = this._preloadSingleImage(task.cacheKey, task.url, task.type);
-            const timeoutP = new Promise(resolve => setTimeout(() => resolve(false), 10000));
-            return Promise.race([loadP, timeoutP]).then(result => onImageLoaded(result));
+            const timeoutP = new Promise(resolve => setTimeout(() => resolve(false), 8000));
+            return Promise.race([loadP, timeoutP]).then(() => onPriorityLoaded());
         });
 
-        // 等所有图片加载完，加60秒总超时兜底
-        const loadAll = Promise.allSettled(loadPromises);
-        const maxWait = new Promise(resolve => setTimeout(resolve, 60000));
+        // 等优先图片加载完即进入游戏（最多等8秒）
+        const maxWait = new Promise(resolve => setTimeout(resolve, 8000));
+        Promise.race([Promise.allSettled(priorityPromises), maxWait]).then(() => finishLoading());
 
-        Promise.race([loadAll, maxWait]).then(() => finishLoading());
+        // 后台异步预加载其余所有顾客图片（不阻塞进入游戏）
+        this._backgroundPreloadAllImages();
+    }
+
+    // 后台静默预加载所有顾客图片，不阻塞游戏
+    _backgroundPreloadAllImages() {
+        if (typeof CUSTOMERS === 'undefined') return;
+        let idx = 0;
+        const keys = Object.keys(CUSTOMERS);
+        const batch = () => {
+            // 每次加载2个顾客的图片（4张），避免一次性占用太多带宽
+            for (let i = 0; i < 2 && idx < keys.length; i++, idx++) {
+                const c = CUSTOMERS[keys[idx]];
+                if (!c) continue;
+                if (c.avatarUrl && !this.isImageCached(keys[idx] + '_avatar')) {
+                    this._preloadSingleImage(keys[idx] + '_avatar', c.avatarUrl, 'avatar');
+                }
+                if (c.imageUrl && !this.isImageCached(keys[idx])) {
+                    this._preloadSingleImage(keys[idx], c.imageUrl, 'full');
+                }
+            }
+            if (idx < keys.length) {
+                setTimeout(batch, 300);
+            }
+        };
+        batch();
     }
 
     _collectAllImageTasks() {
@@ -2225,6 +2256,11 @@ class UI {
 
     _enterGameMode(mode) {
         this.game.startMode(mode);
+        this._enterGameModeDirect(mode);
+    }
+
+    // 加载界面已提前调用过 startMode，直接进入游戏场景
+    _enterGameModeDirect(mode) {
         const menu = document.getElementById('main-menu');
         if (menu) menu.classList.add('hidden');
         

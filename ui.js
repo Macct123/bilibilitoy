@@ -359,7 +359,19 @@ class UI {
         if (!this.customerImageCache) return false;
         const cacheKey = type === 'avatar' ? customerKey + '_avatar' : customerKey;
         const cached = this.customerImageCache[cacheKey];
-        return typeof cached === 'string' && cached.startsWith('data:');
+        if (!cached) return false;
+        if (typeof cached === 'string' && cached.startsWith('data:')) return true;
+        if (cached instanceof HTMLImageElement && cached.complete && cached.naturalWidth > 0) return true;
+        return false;
+    }
+
+    _getCachedImageUrl(cacheKey) {
+        if (!this.customerImageCache) return null;
+        const cached = this.customerImageCache[cacheKey];
+        if (!cached) return null;
+        if (typeof cached === 'string' && cached.startsWith('data:')) return cached;
+        if (cached instanceof HTMLImageElement && cached.complete && cached.naturalWidth > 0) return cached.src;
+        return null;
     }
 
     preloadDayCustomers(queue) {
@@ -368,6 +380,8 @@ class UI {
         uniqueTypes.forEach((type, index) => {
             const customer = CUSTOMERS[type];
             if (!customer) return;
+            // 前3位顾客立即预加载，其余逐步延迟
+            const delay = index < 3 ? 0 : (index - 2) * 200;
             setTimeout(() => {
                 if (customer.imageUrl) {
                     this._preloadSingleImage(type, customer.imageUrl, 'full');
@@ -375,19 +389,23 @@ class UI {
                 if (customer.avatarUrl) {
                     this._preloadSingleImage(type + '_avatar', customer.avatarUrl, 'avatar');
                 }
-            }, index * 200);
+            }, delay);
         });
     }
 
-    preloadNextCustomer(nextType) {
-        if (!nextType || !CUSTOMERS[nextType]) return;
-        const customer = CUSTOMERS[nextType];
-        if (customer.imageUrl && !this.isImageCached(nextType, 'full')) {
-            this._preloadSingleImage(nextType, customer.imageUrl, 'full');
-        }
-        if (customer.avatarUrl && !this.isImageCached(nextType + '_avatar', 'avatar')) {
-            this._preloadSingleImage(nextType + '_avatar', customer.avatarUrl, 'avatar');
-        }
+    preloadNextCustomer(nextTypes) {
+        // 支持传入单个type或数组，预加载后续顾客图片
+        const types = Array.isArray(nextTypes) ? nextTypes : [nextTypes];
+        types.forEach(type => {
+            if (!type || !CUSTOMERS[type]) return;
+            const customer = CUSTOMERS[type];
+            if (customer.imageUrl && !this.isImageCached(type, 'full')) {
+                this._preloadSingleImage(type, customer.imageUrl, 'full');
+            }
+            if (customer.avatarUrl && !this.isImageCached(type + '_avatar', 'avatar')) {
+                this._preloadSingleImage(type + '_avatar', customer.avatarUrl, 'avatar');
+            }
+        });
     }
 
     spawnFloatingDust() {
@@ -754,7 +772,7 @@ class UI {
         }
     }
 
-    spawnCustomer() {
+    async spawnCustomer() {
         const customer = this.game.nextCustomer();
         if (!customer) {
             this.game.phase = 'dayEnd';
@@ -767,6 +785,23 @@ class UI {
 
         this.hasCustomer = true;
         this.playSFX('customer');
+
+        // 立即预加载下两位顾客图片（并行加载，不阻塞当前流程）
+        const upcomingTypes = this.game._dayCustomerQueue
+            ? this.game._dayCustomerQueue.slice(0, 2)
+            : [];
+        if (upcomingTypes.length > 0) {
+            this.preloadNextCustomer(upcomingTypes);
+        }
+
+        // 等待当前顾客全身图片加载完成再入场（最多等5秒，超时则降级用兜底）
+        if (customer.imageUrl && !this.isImageCached(customer.id, 'full')) {
+            await Promise.race([
+                this._preloadSingleImage(customer.id, customer.imageUrl, 'full'),
+                new Promise(resolve => setTimeout(resolve, 5000))
+            ]);
+        }
+
         const actor = this.el['customer-actor'];
         actor.classList.remove('idle', 'walking-out');
         actor.classList.add('walking-in');
@@ -783,20 +818,21 @@ class UI {
 
         const imgEl = this.el['actor-img'];
 
-        // 检查缓存：dataURL渲染是同步的，零延迟
-        const cachedData = this.customerImageCache && this.customerImageCache[customer.id];
-        const isCached = cachedData && typeof cachedData === 'string' && cachedData.startsWith('data:');
+        // 从缓存取已加载的图片URL（dataURL优先，Image对象次之）
+        const cachedUrl = this._getCachedImageUrl(customer.id);
 
-        if (isCached) {
-            // dataURL直接渲染，无网络请求，无解码延迟，瞬间显示
+        if (cachedUrl) {
+            // 图片已加载完成，直接渲染，无网络请求、无解码延迟
             fallback.style.display = 'none';
             fallback.style.opacity = '0';
             imgEl.classList.remove('loaded');
-            imgEl.src = cachedData;
+            imgEl.onload = null;
+            imgEl.onerror = null;
+            imgEl.src = cachedUrl;
             imgEl.classList.add('loaded');
         } else {
+            // 超时仍未加载完成，显示兜底并继续后台加载
             imgEl.classList.remove('loaded');
-            // 未缓存：显示兜底，等待图片加载
             imgEl.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
             fallback.style.display = 'flex';
             fallback.style.opacity = '1';
@@ -834,15 +870,6 @@ class UI {
             }
         }
 
-        // 预加载下一位顾客的图片
-        const upcoming = this.game.getUpcomingCustomers(2);
-        if (upcoming && upcoming.length > 1 && upcoming[1]) {
-            const nextKey = this.game._dayCustomerQueue && this.game._dayCustomerQueue[0];
-            if (nextKey) {
-                this.preloadNextCustomer(nextKey);
-            }
-        }
-
         // 强哥模式
         if (customer.id === 'huaqiang') {
             this.isHuaqiangMode = true;
@@ -856,8 +883,7 @@ class UI {
 
         this.setDialogueAvatar(customer);
 
-        // 走到摊位前 - 图片已缓存则直接走，否则等最多300ms让图片加载
-        const walkDelay = this.isImageCached(customer.id) ? 0 : 300;
+        // 走到摊位前 - 图片已加载完成，无需额外等待
         this.runWhenResumed(() => {
             actor.classList.remove('walking-in');
             actor.classList.add('at-stall');
@@ -865,7 +891,7 @@ class UI {
             actor.style.transform = 'translateX(0)';
             this.game.customerArrived();
             this.onCustomerArrived();
-        }, 1000 + walkDelay);
+        }, 1000);
     }
 
     onCustomerArrived() {
@@ -1773,17 +1799,16 @@ class UI {
             div.title = customer.name;
 
             if (avatarUrl) {
-                // 检查缓存中的dataURL
+                // 统一使用_getCachedImageUrl取缓存（兼容dataURL和Image对象）
                 const avatarCacheKey = customer.avatarUrl ? customer.id + '_avatar' : customer.id;
-                const cachedData = this.customerImageCache && this.customerImageCache[avatarCacheKey];
-                const isCached = cachedData && typeof cachedData === 'string' && cachedData.startsWith('data:');
+                const cachedUrl = this._getCachedImageUrl(avatarCacheKey);
 
                 const img = document.createElement('img');
                 img.alt = customer.name;
 
-                if (isCached) {
-                    // dataURL立即渲染，无延迟
-                    img.src = cachedData;
+                if (cachedUrl) {
+                    // 已缓存立即渲染，无延迟
+                    img.src = cachedUrl;
                     div.classList.add('loaded');
                 } else {
                     img.src = avatarUrl;
@@ -4791,20 +4816,19 @@ class UI {
 
         const avatarUrl = customer.avatarUrl || customer.imageUrl;
         if (avatarUrl) {
-            // 检查缓存中的dataURL
+            // 统一使用_getCachedImageUrl取缓存（兼容dataURL和Image对象）
             const avatarCacheKey = (customer.avatarUrl ? customer.id + '_avatar' : customer.id);
-            const cachedData = this.customerImageCache && this.customerImageCache[avatarCacheKey];
-            const isCached = cachedData && typeof cachedData === 'string' && cachedData.startsWith('data:');
+            const cachedUrl = this._getCachedImageUrl(avatarCacheKey);
 
             avatarContainer.classList.add('dialogue-avatar-loading');
             const img = document.createElement('img');
             img.alt = customer.name || '顾客';
             img.className = 'dialogue-avatar-img';
 
-            if (isCached) {
-                // dataURL直接渲染
+            if (cachedUrl) {
+                // 已缓存直接渲染
                 avatarContainer.classList.remove('dialogue-avatar-loading');
-                img.src = cachedData;
+                img.src = cachedUrl;
                 avatarContainer.appendChild(img);
             } else {
                 let loaded = false;

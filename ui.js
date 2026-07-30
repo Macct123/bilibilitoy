@@ -313,38 +313,53 @@ class UI {
 
     _preloadSingleImage(cacheKey, url, type) {
         return new Promise((resolve) => {
-            // 如果已缓存且加载完成，直接返回
+            // 如果已缓存为dataURL，直接返回
             if (this.customerImageCache && this.customerImageCache[cacheKey]) {
                 const cached = this.customerImageCache[cacheKey];
-                if (cached.complete && cached.naturalWidth > 0) {
+                if (typeof cached === 'string' && cached.startsWith('data:')) {
                     resolve(true);
                     return;
                 }
             }
             const img = new Image();
             let loaded = false;
-            const finish = (success) => {
+            const finish = (success, dataUrl) => {
                 if (loaded) return;
                 loaded = true;
                 if (!this._imageLoadStatus) this._imageLoadStatus = {};
                 this._imageLoadStatus[cacheKey] = success ? 'loaded' : 'failed';
-                // 只在加载成功后才放入缓存
                 if (success) {
                     if (!this.customerImageCache) this.customerImageCache = {};
-                    this.customerImageCache[cacheKey] = img;
+                    this.customerImageCache[cacheKey] = dataUrl || img;
                 }
                 resolve(success);
             };
-            img.onload = () => finish(true);
+            img.onload = () => {
+                // 转为data URL确保同步渲染，不依赖浏览器http缓存
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.naturalWidth;
+                    canvas.height = img.naturalHeight;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    const quality = type === 'avatar' ? 0.75 : 0.88;
+                    const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                    finish(true, dataUrl);
+                } catch (e) {
+                    // canvas转换失败时降级存Image对象
+                    finish(true);
+                }
+            };
             img.onerror = () => finish(false);
             img.src = url;
         });
     }
 
     isImageCached(customerKey, type = 'full') {
-        if (!this._imageLoadStatus) return false;
+        if (!this.customerImageCache) return false;
         const cacheKey = type === 'avatar' ? customerKey + '_avatar' : customerKey;
-        return this._imageLoadStatus[cacheKey] === 'loaded';
+        const cached = this.customerImageCache[cacheKey];
+        return typeof cached === 'string' && cached.startsWith('data:');
     }
 
     preloadDayCustomers(queue) {
@@ -768,21 +783,17 @@ class UI {
 
         const imgEl = this.el['actor-img'];
 
-        // 检查图片是否已预加载到缓存
-        const cachedImg = this.customerImageCache && this.customerImageCache[customer.id];
-        const isCached = cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0;
+        // 检查缓存：dataURL渲染是同步的，零延迟
+        const cachedData = this.customerImageCache && this.customerImageCache[customer.id];
+        const isCached = cachedData && typeof cachedData === 'string' && cachedData.startsWith('data:');
 
         if (isCached) {
-            // 缓存命中：直接显示，跳过CSS fade过渡，不闪兜底
+            // dataURL直接渲染，无网络请求，无解码延迟，瞬间显示
             fallback.style.display = 'none';
             fallback.style.opacity = '0';
-            imgEl.style.transition = 'none';
             imgEl.classList.remove('loaded');
-            imgEl.src = customer.imageUrl;
-            // 强制回流后恢复transition并添加loaded
-            void imgEl.offsetWidth;
+            imgEl.src = cachedData;
             imgEl.classList.add('loaded');
-            imgEl.style.transition = '';
         } else {
             imgEl.classList.remove('loaded');
             // 未缓存：显示兜底，等待图片加载
@@ -832,10 +843,10 @@ class UI {
             }
         }
 
-        // 华强模式
+        // 强哥模式
         if (customer.id === 'huaqiang') {
             this.isHuaqiangMode = true;
-            this.showToast('刘华强来了！小心应对！', 'warning');
+            this.showToast('强哥来了！小心应对！', 'warning');
             this.showHuaqiangWarning();
             actor.classList.add('huaqiang-mode');
         } else {
@@ -1762,20 +1773,20 @@ class UI {
             div.title = customer.name;
 
             if (avatarUrl) {
-                // 检查缓存
+                // 检查缓存中的dataURL
                 const avatarCacheKey = customer.avatarUrl ? customer.id + '_avatar' : customer.id;
-                const cachedImg = this.customerImageCache && this.customerImageCache[avatarCacheKey];
-                const isCached = cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0;
+                const cachedData = this.customerImageCache && this.customerImageCache[avatarCacheKey];
+                const isCached = cachedData && typeof cachedData === 'string' && cachedData.startsWith('data:');
 
                 const img = document.createElement('img');
-                img.src = avatarUrl;
                 img.alt = customer.name;
 
                 if (isCached) {
-                    // 缓存命中：立即显示
+                    // dataURL立即渲染，无延迟
+                    img.src = cachedData;
                     div.classList.add('loaded');
-                    div.appendChild(img);
                 } else {
+                    img.src = avatarUrl;
                     let avatarLoaded = false;
                     const avatarTimeoutId = setTimeout(() => {
                         if (!avatarLoaded) {
@@ -1793,8 +1804,8 @@ class UI {
                         div.innerHTML = fallbackHtml;
                         div.classList.add('loaded');
                     };
-                    div.appendChild(img);
                 }
+                div.appendChild(img);
             } else {
                 // 无图片URL，直接显示渐变色兜底头像
                 div.innerHTML = fallbackHtml;
@@ -1814,7 +1825,7 @@ class UI {
         }
     }
 
-    // ===== 华强事件 =====
+    // ===== 强哥事件 =====
     startHuaqiangDialog() {
         const dialog = this.game.nextHuaqiangDialog();
         this.displayHuaqiangDialog(dialog);
@@ -1826,10 +1837,10 @@ class UI {
             return;
         }
 
-        // 华强剧情对话只走底部对话框，不显示头顶气泡
+        // 强哥剧情对话只走底部对话框，不显示头顶气泡
         this.hideActorBubble();
 
-        const speaker = dialog.speaker === '旁白' ? '旁白' : (dialog.speaker || '刘华强');
+        const speaker = dialog.speaker === '旁白' ? '旁白' : (dialog.speaker || '强哥');
         this.setDialogue(speaker, dialog.text);
         this.el['dialogue-options'].innerHTML = '';
 
@@ -1896,7 +1907,7 @@ class UI {
             this.game.phase = 'huaqiangSelecting';
             const cheatResult = this.game.selectMelon('raw');
             if (!cheatResult.success) {
-                this.showToast('没有生瓜蛋子了，没法糊弄华强。', 'error');
+                this.showToast('没有生瓜蛋子了，没法糊弄强哥。', 'error');
                 return;
             }
             this.placeMelonOnScale('raw');
@@ -2053,7 +2064,7 @@ class UI {
         // 趣味加载台词（随进度切换，不重复）
         const loadingLines = [
             '正在擦拭秤砣上的铁锈...',
-            '正在给华强挑生瓜蛋子...',
+            '正在给强哥挑生瓜蛋子...',
             '正在把城管引到隔壁街...',
             '正在往西瓜上喷水装新鲜...',
             '正在研究今日市场行情...',
@@ -3092,7 +3103,7 @@ class UI {
         const memes = [
             '这瓜保熟吗？',
             '生意兴隆，财源广进！',
-            '华强来了都不怕',
+            '强哥来了都不怕',
             '生瓜蛋子？不存在的',
             '秤上没动手脚，真的'
         ];
@@ -3179,7 +3190,7 @@ class UI {
         // 尝试当天重试（所有模式通用）
         const result = this.game.retryDay();
         if (result.success) {
-            this.showToast('华强拆穿了你的把戏！好在还能重来，回到当天开始。', 'error');
+            this.showToast('强哥拆穿了你的把戏！好在还能重来，回到当天开始。', 'error');
             this.renderMelonStrip();
             this.updateUI();
             this.updateButtons();
@@ -3435,10 +3446,10 @@ class UI {
         const hints = {
             'idle': this.game.isBusinessOpen ? '等待下一位顾客...' : '点击「开始营业」迎接顾客',
             'customerIncoming': '顾客正在走来...',
-            'huaqiangIncoming': '华强来了！小心应对！',
+            'huaqiangIncoming': '强哥来了！小心应对！',
             'ordering': '顾客已点单，从瓜架选瓜即可',
-            'huaqiangDialog': '与华强对话中...',
-            'huaqiangSelecting': '选择给华强什么瓜',
+            'huaqiangDialog': '与强哥对话中...',
+            'huaqiangSelecting': '选择给强哥什么瓜',
             'weighing': '瓜已上秤！可使用吸铁石，然后确认交易',
             'chengguan': '城管来了！快点击「掩护」收拾摊位',
             'leaving': '顾客离开中...',
@@ -3769,7 +3780,7 @@ class UI {
             }
         } else {
             if (titleEl) titleEl.textContent = '生意失败';
-            if (textEl) textEl.textContent = '刘华强翻了脸，这摊儿没法开了。';
+            if (textEl) textEl.textContent = '强哥翻了脸，这摊儿没法开了。';
         }
 
         this.el['game-over-stats'].innerHTML = `
@@ -4780,10 +4791,10 @@ class UI {
 
         const avatarUrl = customer.avatarUrl || customer.imageUrl;
         if (avatarUrl) {
-            // 检查缓存
+            // 检查缓存中的dataURL
             const avatarCacheKey = (customer.avatarUrl ? customer.id + '_avatar' : customer.id);
-            const cachedImg = this.customerImageCache && this.customerImageCache[avatarCacheKey];
-            const isCached = cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0;
+            const cachedData = this.customerImageCache && this.customerImageCache[avatarCacheKey];
+            const isCached = cachedData && typeof cachedData === 'string' && cachedData.startsWith('data:');
 
             avatarContainer.classList.add('dialogue-avatar-loading');
             const img = document.createElement('img');
@@ -4791,9 +4802,9 @@ class UI {
             img.className = 'dialogue-avatar-img';
 
             if (isCached) {
-                // 缓存命中，直接显示
+                // dataURL直接渲染
                 avatarContainer.classList.remove('dialogue-avatar-loading');
-                img.src = avatarUrl;
+                img.src = cachedData;
                 avatarContainer.appendChild(img);
             } else {
                 let loaded = false;

@@ -3567,7 +3567,7 @@ body.disable-floating-text .float-text.negative {
     100% { transform: scale(1); color: var(--accent); }
 }
 
-/* ===== 华强劈瓜特效 ===== */
+/* ===== 强哥劈瓜特效 ===== */
 .split-melon-effect {
     position: absolute;
     top: 0; left: 0;
@@ -3740,7 +3740,7 @@ body.disable-floating-text .float-text.negative {
     100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
 }
 
-/* ===== 华强警告 ===== */
+/* ===== 强哥警告 ===== */
 .huaqiang-warning {
     position: fixed;
     top: 50%;
@@ -3771,7 +3771,7 @@ body.disable-floating-text .float-text.negative {
     20%, 40%, 60%, 80% { transform: translateX(6px); }
 }
 
-/* ===== 华强选项特殊样式 ===== */
+/* ===== 强哥选项特殊样式 ===== */
 .dialogue-option-btn.huaqiang-option {
     background: linear-gradient(135deg, var(--danger), var(--primary-dark));
     box-shadow: 0 4px 14px rgba(211,47,47,0.45), inset 0 1px 0 rgba(255,255,255,0.25);
@@ -7515,7 +7515,7 @@ body.disable-floating-text .float-text.negative {
     }
 }
 
-/* ===== 华强警告特效移动端优化 ===== */
+/* ===== 强哥警告特效移动端优化 ===== */
 @media (max-width: 768px) {
     .huaqiang-warning {
         font-size: clamp(28px, 10vw, 48px);

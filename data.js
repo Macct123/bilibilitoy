@@ -1,5 +1,5 @@
 // 郝哥瓜摊 - 数据与资源配置（v200 全面重构）
-// 美术风格：电视剧《征服》华强买瓜片段人物原型，AI 重绘为极度写实电视剧风格
+// 美术风格：电视剧《征服》强哥买瓜片段人物原型，AI 重绘为极度写实电视剧风格
 // 全局禁止 emoji，所有图标均使用 SVG
 
 const IMAGE_ENDPOINT = 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image';
@@ -67,7 +67,7 @@ const GAME_MODES = {
     classic: {
         name: '经典模式',
         description: '稳扎稳打，体验传统买瓜卖瓜',
-        longDescription: '经典模式是标准经营玩法：每天有明确的盈利、服务、声望目标，可自由升级摊位、推进任务，华强与城管按正常概率出现。达成每日目标可获得奖励，适合熟悉系统并解锁挑战模式。',
+        longDescription: '经典模式是标准经营玩法：每天有明确的盈利、服务、声望目标，可自由升级摊位、推进任务，强哥与城管按正常概率出现。达成每日目标可获得奖励，适合熟悉系统并解锁挑战模式。',
         initialMoney: 80,
         initialReputation: 35,
         initialDay: 1,
@@ -88,8 +88,8 @@ const GAME_MODES = {
     },
     story: {
         name: '剧情模式',
-        description: '跟随华强传说，章节目标推进剧情',
-        longDescription: '剧情模式以章节推进：共12个章节，没有每日目标，取而代之的是每章独特剧情事件与章节目标；第3章华强初现，第6章城管查摊，第9章华强再临，第12章终极挑战。每章失败即游戏结束，层层递进体验完整的瓜摊老板成长史。',
+        description: '跟随强哥传说，章节目标推进剧情',
+        longDescription: '剧情模式以章节推进：共12个章节，没有每日目标，取而代之的是每章独特剧情事件与章节目标；第3章强哥初现，第6章城管查摊，第9章强哥再临，第12章终极挑战。每章失败即游戏结束，层层递进体验完整的瓜摊老板成长史。',
         initialMoney: 100,
         initialReputation: 40,
         initialDay: 1,
@@ -142,26 +142,26 @@ const GAME_MODES = {
                 ]
             },
             {
-                id: 'ch3', name: '风云突变', day: 3, focus: '华强初现', event: 'huaqiang',
-                intro: '刘华强听说这条街新开了瓜摊，今天专程过来「捧场」。招待好顾客，稳稳把这一章完成。',
+                id: 'ch3', name: '风云突变', day: 3, focus: '强哥初现', event: 'huaqiang',
+                intro: '强哥听说这条街新开了瓜摊，今天专程过来「捧场」。招待好顾客，稳稳把这一章完成。',
                 goals: [
                     { id: 'serve', name: '招待顾客', target: 4, unit: '人' },
                     { id: 'profit', name: '今日盈利', target: 25, unit: '¥' }
                 ],
                 introDialog: [
                     { speaker: '旁白', text: '一连两天，你的瓜摊小有起色。可今天一早，市场里就流传着一句话：强哥要过来「看看」。' },
-                    { speaker: '摊主', text: '刘华强？那条街上没人敢惹的主儿……今天可得打起十二分精神。' },
+                    { speaker: '摊主', text: '强哥？那条街上没人敢惹的主儿……今天可得打起十二分精神。' },
                     { speaker: '旁白', text: '远处的黑色身影越来越近，墨镜反光里藏着审视的目光。' }
                 ],
                 outroDialog: [
-                    { speaker: '旁白', text: '华强没有找茬，收起钱转身离去，围观的街坊们暗暗松了口气。' },
+                    { speaker: '旁白', text: '强哥没有找茬，收起钱转身离去，围观的街坊们暗暗松了口气。' },
                     { speaker: '摊主', text: '这一关算是过了，但这名字，以后怕是绕不开了。' },
                     { speaker: '旁白', text: '第三章「风云突变」结束，你的名声在这条街上又稳了一分。' }
                 ]
             },
             {
                 id: 'ch4', name: '远近闻名', day: 4, focus: '生意红火', event: null,
-                intro: '华强来过之后，你的瓜摊名气大增。今天顾客格外多，考验你的节奏把控。',
+                intro: '强哥来过之后，你的瓜摊名气大增。今天顾客格外多，考验你的节奏把控。',
                 goals: [
                     { id: 'serve', name: '招待顾客', target: 6, unit: '人' },
                     { id: 'profit', name: '今日盈利', target: 40, unit: '¥' }
@@ -250,21 +250,21 @@ const GAME_MODES = {
                 ]
             },
             {
-                id: 'ch9', name: '华强再临', day: 9, focus: '华强回访', event: 'huaqiang2',
-                intro: '刘华强又回来了，这次他带了两个兄弟。别紧张，正常发挥就好。',
+                id: 'ch9', name: '强哥再临', day: 9, focus: '强哥回访', event: 'huaqiang2',
+                intro: '强哥又回来了，这次他带了两个兄弟。别紧张，正常发挥就好。',
                 goals: [
                     { id: 'serve', name: '招待顾客', target: 5, unit: '人' },
                     { id: 'profit', name: '今日盈利', target: 45, unit: '¥' }
                 ],
                 introDialog: [
-                    { speaker: '旁白', text: '一辆黑色轿车停在街口，华强从副驾驶下来，身后跟着两个人高马大的兄弟。' },
+                    { speaker: '旁白', text: '一辆黑色轿车停在街口，强哥从副驾驶下来，身后跟着两个人高马大的兄弟。' },
                     { speaker: '摊主', text: '（咽了口唾沫）又来了……这次是几个意思？' },
-                    { speaker: '旁白', text: '华强大摇大摆走到你摊前，墨镜后的眼睛看不出情绪。' }
+                    { speaker: '旁白', text: '强哥大摇大摆走到你摊前，墨镜后的眼睛看不出情绪。' }
                 ],
                 outroDialog: [
-                    { speaker: '旁白', text: '华强买了个最大的麒麟瓜，扔下钱就走，扔下一句：「下次还来。」' },
+                    { speaker: '旁白', text: '强哥买了个最大的麒麟瓜，扔下钱就走，扔下一句：「下次还来。」' },
                     { speaker: '摊主', text: '（松了口气）这算是……认可我了？' },
-                    { speaker: '旁白', text: '第九章「华强再临」结束，你和华强之间的关系似乎有了微妙的变化。' }
+                    { speaker: '旁白', text: '第九章「强哥再临」结束，你和强哥之间的关系似乎有了微妙的变化。' }
                 ]
             },
             {
@@ -306,7 +306,7 @@ const GAME_MODES = {
             },
             {
                 id: 'ch12', name: '最终考验', day: 15, focus: '终极挑战', event: 'final',
-                intro: '第十五天，华强、城管、老顾客、新面孔都来了。这是对你经营能力的最终考验。',
+                intro: '第十五天，强哥、城管、老顾客、新面孔都来了。这是对你经营能力的最终考验。',
                 goals: [
                     { id: 'serve', name: '招待顾客', target: 8, unit: '人' },
                     { id: 'profit', name: '今日盈利', target: 100, unit: '¥' }
@@ -358,7 +358,7 @@ const GAME_MODES = {
         challengeGoals: [
                 { day: 1, targetMoney: 220, targetReputation: 55, theme: '初试牛刀', desc: '第一天热热身，熟悉快节奏' },
                 { day: 2, targetMoney: 320, targetReputation: 60, theme: '渐入佳境', desc: '客流增多，开始考验速度与质量' },
-                { day: 3, targetMoney: 450, targetReputation: 65, theme: '华强来访', desc: '华强可能出现，小心应对' },
+                { day: 3, targetMoney: 450, targetReputation: 65, theme: '强哥来访', desc: '强哥可能出现，小心应对' },
                 { day: 4, targetMoney: 620, targetReputation: 70, theme: '城管巡查', desc: '城管频繁，注意合规经营' },
                 { day: 5, targetMoney: 850, targetReputation: 75, theme: '终极考验', desc: '最后一天，全力冲刺！' }
             ]
@@ -372,7 +372,7 @@ const GAME_MODES = {
             '每天自动进入下一天，没有收摊和结算',
             '初始资金250元，所有瓜种和瓜架自动解锁',
             '难度逐日递增：顾客更多、城管更频繁、价格更敏感',
-            '华强可能随机出现，失败可按当天重来',
+            '强哥可能随机出现，失败可按当天重来',
             '资金耗尽或声望归零即为终结',
             '追求最高天数，冲击瓜摊传奇！'
         ],
@@ -406,10 +406,10 @@ const DAILY_TIPS = [
     '不同顾客偏好不同瓜种，留意他们的选择可以更快成交。',
     '连续成功交易会积累连击，带来额外收益加成。',
     '城管喜欢在雨天或你作弊频繁时出现，升级「眼线」可以提前预警。',
-    '剧情模式中会解锁华强专属对话，尽量贴合原剧选项。',
+    '剧情模式中会解锁强哥专属对话，尽量贴合原剧选项。',
     '收摊时会结算当日收益，合理进货才能撑过更多天数。',
     '挑战模式有时间限制，优先完成目标而不是追求单笔利润。',
-    '无尽模式下没有终点，看看你能坚持多少天不被华强或城管终结。'
+    '无尽模式下没有终点，看看你能坚持多少天不被强哥或城管终结。'
 ];
 
 // ===== 西瓜品种 =====
@@ -511,11 +511,11 @@ const WATERMELONS = {
     }
 };
 
-// ===== 顾客系统：基于《征服》华强买瓜片段人物 =====
+// ===== 顾客系统：基于《征服》强哥买瓜片段人物 =====
 const CUSTOMERS = {
     huaqiang: {
         id: 'huaqiang',
-        name: '刘华强',
+        name: '强哥',
         title: '熟人',
         imageUrl: 'images/customers/hq.jpg',
         avatarUrl: 'images/customers/hq_a.jpg',
@@ -523,7 +523,7 @@ const CUSTOMERS = {
         svgAvatar: 'huaqiang',
         description: '黑皮衣、墨镜，往摊前一杵，整条街都静了',
         memeSource: '电视剧《征服》',
-        memeExplain: '出自2003年电视剧《征服》第9集，孙红雷饰演的黑帮老大刘华强买瓜时发现商贩缺斤少两，问出经典台词"这瓜保熟吗？"后持刀捅伤商贩。该片段在B站鬼畜区被广泛二次创作，"这瓜保熟吗""我问你这瓜保熟吗"成为网络经典名梗。',
+        memeExplain: '出自2003年电视剧《征服》第9集，孙红雷饰演的黑帮老大强哥买瓜时发现商贩缺斤少两，问出经典台词"这瓜保熟吗？"后持刀捅伤商贩。该片段在B站鬼畜区被广泛二次创作，"这瓜保熟吗""我问你这瓜保熟吗"成为网络经典名梗。',
         suspicion: 1.0,
         mustFindCheat: true,
         difficulty: 'boss',
@@ -540,7 +540,7 @@ const CUSTOMERS = {
         avatarUrl: 'images/regular_customers/sidekickBlack_a.jpg',
         fallbackColor: 'linear-gradient(135deg, #263238 0%, #37474F 50%, #546E7A 100%)',
         svgAvatar: 'tough',
-        description: '华强身后穿黑背心的兄弟，眼神不善',
+        description: '强哥身后穿黑背心的兄弟，眼神不善',
         suspicion: 0.55,
         difficulty: 'medium',
         mood: 'tough',
@@ -624,7 +624,7 @@ const CUSTOMERS = {
         avatarUrl: 'images/regular_customers/sidekickYoung_a.jpg',
         fallbackColor: 'linear-gradient(135deg, #1A237E 0%, #283593 50%, #3949AB 100%)',
         svgAvatar: 'young',
-        description: '华强旁边年轻气盛的小弟，看热闹不嫌事大',
+        description: '强哥旁边年轻气盛的小弟，看热闹不嫌事大',
         suspicion: 0.4,
         difficulty: 'medium',
         mood: 'confident',
@@ -1069,61 +1069,6 @@ const CUSTOMERS = {
                 '瓜不错。'
             ],
             leave: ['走了。', '行，回了。', '嗯。']
-        }
-    },
-
-    // 诸葛亮
-    zhugeliang: {
-        id: 'zhugeliang',
-        name: '诸葛亮',
-        title: '卧龙先生',
-        imageUrl: 'images/customers/zgl.jpg',
-        avatarUrl: 'images/customers/zgl_a.jpg',
-        fallbackColor: 'linear-gradient(135deg, #1565C0 0%, #42A5F5 50%, #90CAF9 100%)',
-        svgAvatar: 'old',
-        description: '手持羽扇的卧龙先生，算无遗策，舌战群儒',
-        memeSource: '电视剧《三国演义》',
-        memeExplain: '出自1994年电视剧《三国演义》，唐国强饰演的诸葛亮"卧龙先生"形象深入人心。"舌战群儒""空城计""我从未见过有如此厚颜无耻之人"等经典桥段在B站被广泛二创，是鬼畜区经久不衰的素材来源。',
-        suspicion: 0.90,
-        difficulty: 'hard',
-        mood: 'sharp',
-        priceSensitivity: 0.90,
-        preferredTypes: ['8424', 'seedless', 'qilin'],
-        dialogs: {
-            greet: [
-                '亮闻此处有好瓜，特来一观。',
-                '久闻瓜摊大名，今日特来叨扰。',
-                '此行不为别事，只为求一颗好瓜。'
-            ],
-            choose: [
-                '8424西瓜，想必不差。',
-                '无子西瓜，省却许多麻烦。',
-                '麒麟瓜，祈望不负其名。'
-            ],
-            confirm: [
-                '亮自有计较，便择此瓜。',
-                '观其形，察其色，此瓜可矣。',
-                '就它了，且称来。'
-            ],
-            foundRaw: [
-                '我从未见过有如此——生涩之瓜！',
-                '此瓜未熟而欺客，非君子所为也。',
-                '亮平生最恶以次充好之徒。'
-            ],
-            foundMagnet: [
-                '此秤似有蹊跷，亮虽不才，亦能察之。',
-                '秤上做了手脚？亮早已算到。',
-                '雕虫小技，岂能瞒我？',
-                '亮夜观天象，便知此秤有异——吸铁石藏于何处，速速交出！',
-                '尔之诡计，亮一目了然。此物在秤底，欺瞒不了卧龙！',
-                '兵法云：知己知彼，百战不殆。你这吸铁石之计，亮已洞察无遗。'
-            ],
-            satisfied: [
-                '善！此瓜甘甜，不负所望。',
-                '瓜味醇美，可配得上一句好。',
-                '悠悠苍天，此瓜真乃佳品。'
-            ],
-            leave: ['后会有期。', '告辞。', '亮去也。']
         }
     },
 
@@ -2479,58 +2424,6 @@ const CUSTOMERS = {
         }
     },
 
-    // Van：拯救大兵瑞恩
-    vanr: {
-        id: 'vanr',
-        name: 'Van',
-        title: '子弹打不穿的男人',
-        imageUrl: 'images/customers/vanr.jpg',
-        avatarUrl: 'images/customers/vanr_a.jpg',
-        fallbackColor: 'linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #388E3C 100%)',
-        svgAvatar: 'cool',
-        description: '这子弹怎么穿不透我？',
-        memeSource: '电影《拯救大兵瑞恩》',
-        memeExplain: '出自斯皮尔伯格执导的经典战争电影《拯救大兵瑞恩》。片中Van（万斯）上士被德军近距离射中数枪却因打火机挡住子弹而幸存的桥段，因戏剧性的巧合被B站UP主做成鬼畜视频和表情包。Van因此成为"穿甲弹打不穿的男人"，相关二创广为流传。',
-        suspicion: 0.4,
-        difficulty: 'medium',
-        mood: 'cool',
-        priceSensitivity: 0.5,
-        preferredTypes: ['seedless', 'qilin'],
-        dialogs: {
-            greet: [
-                '老板，子弹打不穿我。',
-                'Van来了！',
-                '这瓜摊，安全。'
-            ],
-            choose: [
-                '无子的，防弹。',
-                '麒麟瓜，配得上我。',
-                '就这个。'
-            ],
-            confirm: [
-                '称吧。',
-                'OK。',
-                '确认。'
-            ],
-            foundRaw: [
-                '生瓜？穿不透。',
-                '没事。',
-                '无所谓。'
-            ],
-            foundMagnet: [
-                '你的把戏穿不透我。',
-                '我中过子弹，这不算什么。',
-                '小心点。'
-            ],
-            satisfied: [
-                'Good.',
-                '不错。',
-                'OK。'
-            ],
-            leave: ['再见。', '走了。', '下次见。']
-        }
-    },
-
     // 野兽先辈
     yeshou: {
         id: 'yeshou',
@@ -2799,30 +2692,30 @@ const DIFFICULTY_LABELS = {
     boss: 'BOSS'
 };
 
-// ===== 华强专属剧情流程 =====
+// ===== 强哥专属剧情流程 =====
 const HUAQIANG_DIALOG_FLOW = [
     {
         id: 'askPrice',
-        speaker: '刘华强',
+        speaker: '强哥',
         text: '这瓜多少钱一斤？',
         options: [{ text: '两块钱一斤。', next: 1 }]
     },
     {
         id: 'complain',
-        speaker: '刘华强',
+        speaker: '强哥',
         text: '你这瓜皮子是金子做的，还是瓜粒子是金子做的？',
         options: [{ text: '你瞧这现在哪有瓜呀？这都是大棚的瓜，你嫌贵我还嫌贵呢。', next: 2 }]
     },
     {
         id: 'askPick',
-        speaker: '刘华强',
+        speaker: '强哥',
         text: '行，挑一个。',
         options: [{ text: '这个怎么样？', next: 3, action: 'showChoice' }]
     },
     {
         id: 'choice',
         speaker: '旁白',
-        text: '华强站在摊前，墨镜后面的眼睛直直盯着你。这个瓜，你可得想好了再给。',
+        text: '强哥站在摊前，墨镜后面的眼睛直直盯着你。这个瓜，你可得想好了再给。',
         options: [
             { text: '老老实实挑个熟瓜', next: 11, action: 'honest' },
             { text: '暗地换颗生瓜蛋子', next: 4, action: 'cheat' }
@@ -2831,26 +2724,26 @@ const HUAQIANG_DIALOG_FLOW = [
     // 作弊分支
     {
         id: 'cheatAskRipe',
-        speaker: '刘华强',
+        speaker: '强哥',
         text: '这瓜保熟吗？',
         options: [{ text: '我开水果摊的，能卖你生瓜蛋子？', next: 5 }]
     },
     {
         id: 'cheatAskAgain',
-        speaker: '刘华强',
+        speaker: '强哥',
         text: '我问你这瓜保熟吗？',
         options: [{ text: '你是故意找茬是不是？你要不要吧！', next: 6 }]
     },
     {
         id: 'cheatAskWhatIf',
-        speaker: '刘华强',
+        speaker: '强哥',
         text: '这瓜要是熟的我肯定要啊，那它要是不熟怎么办？',
         options: [{ text: '要是不熟，我自己吃了它，满意了吧？', next: 7 }]
     },
     {
         id: 'cheatWeigh',
         speaker: '旁白',
-        text: '华强把瓜放到秤上，墨镜后面看不出表情。你手心里全是汗。',
+        text: '强哥把瓜放到秤上，墨镜后面看不出表情。你手心里全是汗。',
         options: [
             { text: '正常称重', next: 8, action: 'normalWeigh' },
             { text: '偷偷垫吸铁石', next: 9, action: 'useMagnet' }
@@ -2858,21 +2751,21 @@ const HUAQIANG_DIALOG_FLOW = [
     },
     {
         id: 'revealCheat',
-        speaker: '刘华强',
+        speaker: '强哥',
         text: '（一刀劈开）这瓜生的，你说的不熟自己吞进去。',
         options: [],
         action: 'revealCheat'
     },
     {
         id: 'revealMagnet',
-        speaker: '刘华强',
+        speaker: '强哥',
         text: '吸铁石？！你这秤也不准啊。',
         options: [],
         action: 'revealMagnet'
     },
     {
         id: 'smash',
-        speaker: '刘华强',
+        speaker: '强哥',
         text: '你这摊儿是不想开了吧！',
         options: [],
         action: 'smash'
@@ -2881,18 +2774,18 @@ const HUAQIANG_DIALOG_FLOW = [
     {
         id: 'honestStart',
         speaker: '旁白',
-        text: '你挑了个熟透的瓜递给华强。他拿在手里掂了掂，没说话。',
+        text: '你挑了个熟透的瓜递给强哥。他拿在手里掂了掂，没说话。',
         options: [{ text: '您看，这瓜保熟。', next: 12, action: 'honestWeigh' }]
     },
     {
         id: 'honestWeigh',
-        speaker: '刘华强',
+        speaker: '强哥',
         text: '嗯，这瓜还行。多少钱一斤？',
         options: [{ text: '两块一斤，这就给您称。', next: 13, action: 'finishHonest' }]
     },
     {
         id: 'honestLeave',
-        speaker: '刘华强',
+        speaker: '强哥',
         text: '行，给你钱。',
         options: [],
         action: 'honestLeave'
@@ -2959,7 +2852,7 @@ const MESSAGES = {
     notEnoughStock: '这种瓜没货了，换个品种吧。',
     businessStarted: '开张啦！第一位顾客马上到。',
     dayEnded: '今天收摊了，明天继续。',
-    huaqiangComing: '刘华强来了，千万小心！',
+    huaqiangComing: '强哥来了，千万小心！',
     rawFound: '顾客发现是生瓜，钱没拿到。',
     cheatSuccess: '偷换成功，白赚一笔。',
     magnetUsed: '吸铁石吸住了！重量+30%，价格额外+15%。',
@@ -3595,14 +3488,14 @@ const QUESTS = {
     },
     main_huaqiang: {
         id: 'main_huaqiang',
-        title: '华强退散',
+        title: '强哥退散',
         category: 'main',
         icon: 'upgrade',
         trophy: 'shield',
         tiers: [
-            { target: 1, description: '首次遭遇华强', reward: { money: 50, reputation: 10 } },
-            { target: 3, description: '成功应对华强 3 次', reward: { money: 150, reputation: 20 } },
-            { target: 5, description: '完美通过华强考验 5 次', reward: { money: 300, reputation: 30 } }
+            { target: 1, description: '首次遭遇强哥', reward: { money: 50, reputation: 10 } },
+            { target: 3, description: '成功应对强哥 3 次', reward: { money: 150, reputation: 20 } },
+            { target: 5, description: '完美通过强哥考验 5 次', reward: { money: 300, reputation: 30 } }
         ],
         requirementType: 'surviveHuaqiang',
         prerequisites: ['main_reputation'],
@@ -3721,14 +3614,14 @@ const QUESTS = {
     // —— 收藏成就（遇到顾客）——
     coll_meet_henchmen: {
         id: 'coll_meet_henchmen',
-        title: '华强团伙',
+        title: '强哥团伙',
         category: 'collection',
         icon: 'customers',
         trophy: 'gang',
         tiers: [
-            { target: 1, description: '遇到 1 位华强小弟', reward: { money: 20, reputation: 3 } },
-            { target: 2, description: '遇到 2 位华强小弟', reward: { money: 40, reputation: 5 } },
-            { target: 4, description: '集齐华强团伙全员', reward: { money: 80, reputation: 10 } }
+            { target: 1, description: '遇到 1 位强哥小弟', reward: { money: 20, reputation: 3 } },
+            { target: 2, description: '遇到 2 位强哥小弟', reward: { money: 40, reputation: 5 } },
+            { target: 4, description: '集齐强哥团伙全员', reward: { money: 80, reputation: 10 } }
         ],
         requirementType: 'encounterCustomerGroup',
         requirementParam: { group: ['huaqiang', 'sidekickBlack', 'sidekickStrong', 'sidekickYoung'] },

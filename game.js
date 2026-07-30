@@ -52,7 +52,7 @@ class Game {
             shelfExpansion: 0
         };
 
-        this.customerPool = ['sidekickBlack', 'sidekickStrong', 'sidekickYoung', 'cyclist', 'oldSpectator', 'auntie', 'peerVendor', 'cook', 'genghisChicken', 'jiege', 'liuHaizhu', 'zhugeliang', 'henry', 'fuehrer', 'jinkela', 'sunxiaochuan', 'dailige', 'shenying', 'lubenwei', 'daoge', 'laoba', 'huge', 'shiye', 'yssl', 'pineapple', 'yingliu', 'arnold', 'tanjing', 'jinguan', 'rickroll', 'mengnan', 'gotham', 'lingyuan', 'mabaoguo', 'heiren', 'amino', 'xiaoniao', 'xiangjiao', 'vanr', 'yeshou', 'daliwang', 'yaobai', 'dongyong', 'him'];
+        this.customerPool = ['sidekickBlack', 'sidekickStrong', 'sidekickYoung', 'cyclist', 'oldSpectator', 'auntie', 'peerVendor', 'cook', 'genghisChicken', 'jiege', 'liuHaizhu', 'henry', 'fuehrer', 'jinkela', 'sunxiaochuan', 'dailige', 'shenying', 'lubenwei', 'daoge', 'laoba', 'huge', 'shiye', 'yssl', 'pineapple', 'yingliu', 'arnold', 'tanjing', 'jinguan', 'rickroll', 'mengnan', 'gotham', 'lingyuan', 'mabaoguo', 'heiren', 'amino', 'xiaoniao', 'xiangjiao', 'yeshou', 'daliwang', 'yaobai', 'dongyong', 'him'];
 
         // 每日市场波动：某些瓜种当天价格涨跌
         this.marketTrends = {};
@@ -305,11 +305,6 @@ class Game {
             };
         }
 
-        // 诸葛亮：算无遗策，用吸铁石必被识破
-        if (this.magnetActive && this.currentCustomer?.id === 'zhugeliang') {
-            return { accept: false, foundRaw: false, foundMagnet: true, isHuaqiang: false };
-        }
-
         if (this.magnetActive && randomChance < suspicion * 0.2) {
             return { accept: false, foundRaw: false, foundMagnet: true, isHuaqiang: false };
         }
@@ -398,7 +393,7 @@ class Game {
             'cheat': 5,      // 偷换生瓜：第5章（第5天）
             'magnet': 1,     // 吸铁石：永久解锁（第1天可用）
             'chengguan': 6,  // 城管/掩护：第6章（第6天）
-            'huaqiang': 3    // 华强：第3章（第3天）
+            'huaqiang': 3    // 强哥：第3章（第3天）
         };
         const threshold = unlockAt[feature];
         if (threshold === undefined) return true;
@@ -966,7 +961,7 @@ class Game {
     _countEncounteredMeme() {
         if (!this.globalEncountered) return 0;
         const memeIds = ['huaqiang', 'sidekickBlack', 'sidekickStrong', 'sidekickYoung', 'cook',
-            'genghisChicken', 'jiege', 'liuHaizhu', 'zhugeliang', 'henry', 'fuehrer',
+            'genghisChicken', 'jiege', 'liuHaizhu', 'henry', 'fuehrer',
             'jinkela', 'sunxiaochuan', 'dailige', 'shenying', 'lubenwei', 'daoge',
             'laoba', 'huge', 'shiye'];
         let count = 0;
@@ -1116,7 +1111,7 @@ class Game {
         this._dayCustomerQueue = this._generateDayQueue();
         this.phase = 'idle';
         this.resetHuaqiangDialog();
-        // 保存日初快照，用于华强事件/章节失败时重试
+        // 保存日初快照，用于强哥事件/章节失败时重试
         this._storyDaySnapshot = {
             money: this.money,
             reputation: this.reputation,
@@ -1650,7 +1645,7 @@ class Game {
 
         const isHuaqiang = forceHuaqiang || (config.storyMode !== true && config.huaqiangEnabled !== false && Math.random() < GAME_CONFIG.huaqiangChance && !this.isHuaqiangEvent);
 
-        // 新手保护：前2天不触发华强事件（剧情强制除外）
+        // 新手保护：前2天不触发强哥事件（剧情强制除外）
         const isNewbieDay = this.day <= 2 && !forceHuaqiang;
 
         if (isHuaqiang && !isNewbieDay) {
@@ -1764,7 +1759,7 @@ class Game {
         return { success: false, message: '无效的操作。' };
     }
 
-    // 兼容旧接口：直接选瓜（华强事件仍可能用到）
+    // 兼容旧接口：直接选瓜（强哥事件仍可能用到）
     selectMelon(melonType) {
         if (this.phase === 'huaqiangSelecting') {
             return this.huaqiangSelectMelon(melonType);
@@ -1783,7 +1778,7 @@ class Game {
 
     huaqiangSelectMelon(melonType) {
         if (this.phase !== 'huaqiangSelecting') {
-            return { success: false, message: '现在不能给华强选瓜。' };
+            return { success: false, message: '现在不能给强哥选瓜。' };
         }
 
         if (melonType === 'raw') {
@@ -1799,7 +1794,7 @@ class Game {
             this.customerChoice = melonType;
             this.playerChoice = 'honest';
         }
-        // 华强事件中保持专属阶段，防止玩家跳过剧情直接点确认交易
+        // 强哥事件中保持专属阶段，防止玩家跳过剧情直接点确认交易
         this.phase = 'huaqiangWeighing';
         return { success: true, type: this.customerChoice, action: this.playerChoice };
     }

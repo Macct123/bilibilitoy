@@ -313,43 +313,27 @@ class UI {
 
     _preloadSingleImage(cacheKey, url, type) {
         return new Promise((resolve) => {
-            // 如果已缓存为dataURL，直接返回
+            // 已缓存直接返回
             if (this.customerImageCache && this.customerImageCache[cacheKey]) {
                 const cached = this.customerImageCache[cacheKey];
-                if (typeof cached === 'string' && cached.startsWith('data:')) {
-                    resolve(true);
-                    return;
-                }
+                if (typeof cached === 'string' && cached.startsWith('data:')) { resolve(true); return; }
+                if (cached instanceof HTMLImageElement && cached.complete && cached.naturalWidth > 0) { resolve(true); return; }
             }
             const img = new Image();
-            let loaded = false;
-            const finish = (success, dataUrl) => {
-                if (loaded) return;
-                loaded = true;
+            img.decoding = 'async';
+            let done = false;
+            const finish = (success) => {
+                if (done) return;
+                done = true;
                 if (!this._imageLoadStatus) this._imageLoadStatus = {};
                 this._imageLoadStatus[cacheKey] = success ? 'loaded' : 'failed';
                 if (success) {
                     if (!this.customerImageCache) this.customerImageCache = {};
-                    this.customerImageCache[cacheKey] = dataUrl || img;
+                    this.customerImageCache[cacheKey] = img;
                 }
                 resolve(success);
             };
-            img.onload = () => {
-                // 转为data URL确保同步渲染，不依赖浏览器http缓存
-                try {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = img.naturalWidth;
-                    canvas.height = img.naturalHeight;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0);
-                    const quality = type === 'avatar' ? 0.75 : 0.88;
-                    const dataUrl = canvas.toDataURL('image/jpeg', quality);
-                    finish(true, dataUrl);
-                } catch (e) {
-                    // canvas转换失败时降级存Image对象
-                    finish(true);
-                }
-            };
+            img.onload = () => finish(true);
             img.onerror = () => finish(false);
             img.src = url;
         });
@@ -380,25 +364,25 @@ class UI {
         uniqueTypes.forEach((type, index) => {
             const customer = CUSTOMERS[type];
             if (!customer) return;
-            // 头像优先加载（体积小、入场必需），全身像延后
-            const avatarDelay = index === 0 ? 0 : Math.min(index * 80, 400);
-            const fullDelay = avatarDelay + 120;
-
-            if (customer.avatarUrl) {
+            // 前3位顾客立即加载（头像和全身像并行），其余逐步延迟
+            if (index < 3) {
+                if (customer.avatarUrl) this._preloadSingleImage(type + '_avatar', customer.avatarUrl, 'avatar');
+                if (customer.imageUrl) this._preloadSingleImage(type, customer.imageUrl, 'full');
+            } else {
+                const delay = (index - 2) * 150;
                 setTimeout(() => {
-                    this._preloadSingleImage(type + '_avatar', customer.avatarUrl, 'avatar');
-                }, avatarDelay);
-            }
-            if (customer.imageUrl) {
-                setTimeout(() => {
-                    this._preloadSingleImage(type, customer.imageUrl, 'full');
-                }, fullDelay);
+                    if (customer.avatarUrl && !this.isImageCached(type + '_avatar', 'avatar')) {
+                        this._preloadSingleImage(type + '_avatar', customer.avatarUrl, 'avatar');
+                    }
+                    if (customer.imageUrl && !this.isImageCached(type, 'full')) {
+                        this._preloadSingleImage(type, customer.imageUrl, 'full');
+                    }
+                }, delay);
             }
         });
     }
 
     preloadNextCustomer(nextTypes) {
-        // 支持传入单个type或数组，预加载后续顾客图片
         const types = Array.isArray(nextTypes) ? nextTypes : [nextTypes];
         types.forEach(type => {
             if (!type || !CUSTOMERS[type]) return;
@@ -790,19 +774,19 @@ class UI {
         this.hasCustomer = true;
         this.playSFX('customer');
 
-        // 立即预加载下两位顾客图片（并行加载，不阻塞当前流程）
+        // 立即预加载下3位顾客图片（并行加载，不阻塞当前流程）
         const upcomingTypes = this.game._dayCustomerQueue
-            ? this.game._dayCustomerQueue.slice(0, 2)
+            ? this.game._dayCustomerQueue.slice(0, 3)
             : [];
         if (upcomingTypes.length > 0) {
             this.preloadNextCustomer(upcomingTypes);
         }
 
-        // 等待当前顾客全身图片加载完成再入场（最多等5秒，超时则降级用兜底）
+        // 等待当前顾客全身图片加载完成再入场（最多等2秒，超时直接入场用占位图）
         if (customer.imageUrl && !this.isImageCached(customer.id, 'full')) {
             await Promise.race([
                 this._preloadSingleImage(customer.id, customer.imageUrl, 'full'),
-                new Promise(resolve => setTimeout(resolve, 5000))
+                new Promise(resolve => setTimeout(resolve, 2000))
             ]);
         }
 
@@ -822,11 +806,11 @@ class UI {
 
         const imgEl = this.el['actor-img'];
 
-        // 从缓存取已加载的图片URL（dataURL优先，Image对象次之）
+        // 从缓存取已加载的图片URL
         const cachedUrl = this._getCachedImageUrl(customer.id);
 
         if (cachedUrl) {
-            // 图片已加载完成，直接渲染，无网络请求、无解码延迟
+            // 图片已就绪，直接显示
             fallback.style.display = 'none';
             fallback.style.opacity = '0';
             imgEl.classList.remove('loaded');
@@ -835,18 +819,16 @@ class UI {
             imgEl.src = cachedUrl;
             imgEl.classList.add('loaded');
         } else {
-            // 超时仍未加载完成，显示兜底并继续后台加载
+            // 图片未就绪，先显示占位图，后台加载完成后无缝替换
             imgEl.classList.remove('loaded');
             imgEl.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
             fallback.style.display = 'flex';
             fallback.style.opacity = '1';
 
             let loadFinished = false;
-            let finishedAt = 0;
             const finishLoad = () => {
                 if (loadFinished) return;
                 loadFinished = true;
-                finishedAt = Date.now();
                 imgEl.classList.add('loaded');
                 fallback.style.display = 'none';
                 fallback.style.opacity = '0';
@@ -858,9 +840,6 @@ class UI {
                     return;
                 }
                 loadFinished = true;
-                imgEl.classList.remove('loaded');
-                fallback.style.display = 'flex';
-                fallback.style.opacity = '1';
             };
 
             imgEl.onload = finishLoad;
@@ -872,23 +851,20 @@ class UI {
                 onError();
             }
 
-            // 容错检查：部分浏览器对HTTP缓存图片可能不触发 onload
+            // 容错：浏览器缓存图片可能不触发 onload
             const startAt = Date.now();
             const pollTimer = setInterval(() => {
-                if (loadFinished) {
-                    clearInterval(pollTimer);
-                    return;
-                }
+                if (loadFinished) { clearInterval(pollTimer); return; }
                 if (imgEl.complete && imgEl.naturalWidth > 0) {
                     clearInterval(pollTimer);
                     finishLoad();
                     return;
                 }
-                if (Date.now() - startAt > 15000) {
+                if (Date.now() - startAt > 10000) {
                     clearInterval(pollTimer);
                     onError();
                 }
-            }, 150);
+            }, 200);
         }
 
         // 强哥模式
@@ -2139,8 +2115,8 @@ class UI {
         // 提前初始化游戏模式以获取当日顾客队列
         this.game.startMode(mode);
 
-        // 只预加载当天前5位顾客的图片（优先级最高，阻塞加载）
-        const PRIORITY_COUNT = 5;
+        // 只预加载当天前3位顾客的图片（头像+全身像），这是玩家立即会看到的
+        const PRIORITY_COUNT = 3;
         const dayQueue = this.game._dayCustomerQueue || [];
         const priorityTypes = [...new Set(dayQueue.slice(0, PRIORITY_COUNT))];
         const priorityTasks = [];
@@ -2199,15 +2175,15 @@ class UI {
         screen.appendChild(skipBtn);
         _skipBtn = skipBtn;
 
-        // 启动优先图片加载，每张最多等8秒
+        // 启动优先图片加载，每张最多等3秒
         const priorityPromises = priorityTasks.map(task => {
             const loadP = this._preloadSingleImage(task.cacheKey, task.url, task.type);
-            const timeoutP = new Promise(resolve => setTimeout(() => resolve(false), 8000));
+            const timeoutP = new Promise(resolve => setTimeout(() => resolve(false), 3000));
             return Promise.race([loadP, timeoutP]).then(() => onPriorityLoaded());
         });
 
-        // 等优先图片加载完即进入游戏（最多等8秒）
-        const maxWait = new Promise(resolve => setTimeout(resolve, 8000));
+        // 等优先图片加载完即进入游戏（最多等3秒）
+        const maxWait = new Promise(resolve => setTimeout(resolve, 3000));
         Promise.race([Promise.allSettled(priorityPromises), maxWait]).then(() => finishLoading());
 
         // 后台异步预加载其余所有顾客图片（不阻塞进入游戏）

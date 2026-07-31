@@ -358,6 +358,33 @@ class UI {
         return null;
     }
 
+    // 骨架屏 loading 动画：不显示文字，避免出现"冬/李"这种难看的首字兜底
+    _skeletonLoaderHTML(size = 'small', baseColor = '#555') {
+        this._ensureSkeletonKeyframes();
+        if (size === 'small') {
+            return `
+            <div style="width:100%;height:100%;position:relative;background:${baseColor};overflow:hidden;border-radius:50%;">
+                <div style="position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.18) 50%,transparent 100%);animation:__skSweep 1.2s linear infinite;background-size:200% 100%;"></div>
+                <div style="position:absolute;top:50%;left:50%;width:28%;height:28%;margin:-14% 0 0 -14%;border:2px solid rgba(255,255,255,0.4);border-top-color:rgba(255,255,255,0.85);border-radius:50%;animation:__skSpin 0.9s linear infinite;"></div>
+            </div>`;
+        }
+        return `
+        <div style="width:100%;height:100%;position:relative;background:${baseColor};overflow:hidden;">
+            <div style="position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.12) 50%,transparent 100%);animation:__skSweep 1.4s linear infinite;background-size:200% 100%;"></div>
+            <div style="position:absolute;top:12%;left:50%;width:22%;height:22%;margin-left:-11%;background:rgba(255,255,255,0.18);border-radius:50%;"></div>
+            <div style="position:absolute;top:34%;left:28%;right:28%;bottom:4%;background:rgba(255,255,255,0.14);border-radius:18px 18px 8px 8px;"></div>
+            <div style="position:absolute;top:50%;left:50%;width:10%;height:10%;margin:-5% 0 0 -5%;border:2px solid rgba(255,255,255,0.35);border-top-color:rgba(255,255,255,0.9);border-radius:50%;animation:__skSpin 0.85s linear infinite;"></div>
+        </div>`;
+    }
+
+    _ensureSkeletonKeyframes() {
+        if (window.__skInjected) return;
+        window.__skInjected = true;
+        const s = document.createElement('style');
+        s.textContent = `@keyframes __skSweep{0%{background-position:200% 0}100%{background-position:-200% 0}}@keyframes __skSpin{to{transform:rotate(360deg)}}`;
+        document.head.appendChild(s);
+    }
+
     preloadDayCustomers(queue) {
         if (!queue || !Array.isArray(queue)) return;
         const uniqueTypes = [...new Set(queue)];
@@ -774,7 +801,7 @@ class UI {
         this.hasCustomer = true;
         this.playSFX('customer');
 
-        // 立即预加载下3位顾客图片（并行加载，不阻塞当前流程）
+        // 入场前先预加载下3位顾客图片（并行，不阻塞当前）
         const upcomingTypes = this.game._dayCustomerQueue
             ? this.game._dayCustomerQueue.slice(0, 3)
             : [];
@@ -782,35 +809,42 @@ class UI {
             this.preloadNextCustomer(upcomingTypes);
         }
 
-        // 等待当前顾客全身图片加载完成再入场（最多等2秒，超时直接入场用占位图）
+        const isFirstCustomer = (this.game.customersServed || 0) === 0;
+
+        // 等待当前顾客全身图片加载：第1位无限等待，后续最多等3秒
         if (customer.imageUrl && !this.isImageCached(customer.id, 'full')) {
-            await Promise.race([
-                this._preloadSingleImage(customer.id, customer.imageUrl, 'full'),
-                new Promise(resolve => setTimeout(resolve, 2000))
-            ]);
+            const waitP = this._preloadSingleImage(customer.id, customer.imageUrl, 'full');
+            const timeoutP = isFirstCustomer
+                ? new Promise(() => { /* 第1位永不超时，必须等图片 */ })
+                : new Promise(resolve => setTimeout(resolve, 3000));
+            await Promise.race([waitP, timeoutP]);
+        }
+        // 同时确保头像也预加载好（对话会用到）
+        if (customer.avatarUrl && !this.isImageCached(customer.id + '_avatar', 'avatar')) {
+            const avWaitP = this._preloadSingleImage(customer.id + '_avatar', customer.avatarUrl, 'avatar');
+            const avTimeoutMs = isFirstCustomer ? 8000 : 2500;
+            await Promise.race([avWaitP, new Promise(resolve => setTimeout(resolve, avTimeoutMs))]);
         }
 
         const actor = this.el['customer-actor'];
         actor.classList.remove('idle', 'walking-out');
         actor.classList.add('walking-in');
 
-        // 设置背景与兜底，并应用天气滤镜
+        // 应用天气滤镜
         this.applyWeatherEffects();
-        const fallback = this.el['actor-fallback'];
-        fallback.style.display = 'flex';
-        if (customer.svgAvatar && SVG_AVATARS && SVG_AVATARS[customer.svgAvatar]) {
-            fallback.innerHTML = SVG_AVATARS[customer.svgAvatar];
-        } else {
-            fallback.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${customer.fallbackColor || '#555'};color:rgba(255,255,255,0.9);font-size:64px;font-weight:bold;">${customer.name?.charAt(0) || '?'}</div>`;
-        }
 
+        const fallback = this.el['actor-fallback'];
         const imgEl = this.el['actor-img'];
 
-        // 从缓存取已加载的图片URL
+        // 兜底不再显示文字，改用骨架屏loading动画
+        fallback.style.display = 'flex';
+        fallback.style.opacity = '1';
+        fallback.innerHTML = this._skeletonLoaderHTML('large', customer.fallbackColor || '#555');
+
+        // 从缓存取已加载图片URL
         const cachedUrl = this._getCachedImageUrl(customer.id);
 
         if (cachedUrl) {
-            // 图片已就绪，直接显示
             fallback.style.display = 'none';
             fallback.style.opacity = '0';
             imgEl.classList.remove('loaded');
@@ -819,11 +853,8 @@ class UI {
             imgEl.src = cachedUrl;
             imgEl.classList.add('loaded');
         } else {
-            // 图片未就绪，先显示占位图，后台加载完成后无缝替换
             imgEl.classList.remove('loaded');
             imgEl.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-            fallback.style.display = 'flex';
-            fallback.style.opacity = '1';
 
             let loadFinished = false;
             const finishLoad = () => {
@@ -841,17 +872,14 @@ class UI {
                 }
                 loadFinished = true;
             };
-
             imgEl.onload = finishLoad;
             imgEl.onerror = onError;
-
             if (customer.imageUrl) {
                 imgEl.src = customer.imageUrl;
             } else {
                 onError();
             }
-
-            // 容错：浏览器缓存图片可能不触发 onload
+            // 容错轮询
             const startAt = Date.now();
             const pollTimer = setInterval(() => {
                 if (loadFinished) { clearInterval(pollTimer); return; }
@@ -860,7 +888,7 @@ class UI {
                     finishLoad();
                     return;
                 }
-                if (Date.now() - startAt > 10000) {
+                if (Date.now() - startAt > 15000) {
                     clearInterval(pollTimer);
                     onError();
                 }
@@ -2115,20 +2143,37 @@ class UI {
         // 提前初始化游戏模式以获取当日顾客队列
         this.game.startMode(mode);
 
-        // 只预加载当天前3位顾客的图片（头像+全身像），这是玩家立即会看到的
-        const PRIORITY_COUNT = 3;
         const dayQueue = this.game._dayCustomerQueue || [];
-        const priorityTypes = [...new Set(dayQueue.slice(0, PRIORITY_COUNT))];
-        const priorityTasks = [];
-        priorityTypes.forEach(type => {
+
+        // 第1位顾客：头像 + 全身图必须真正加载完才能进游戏（确保玩家一看到就是正常图片）
+        const firstType = dayQueue[0];
+        const firstCustomer = firstType ? CUSTOMERS[firstType] : null;
+        const firstMustLoad = [];
+        if (firstCustomer) {
+            if (firstCustomer.avatarUrl && !this.isImageCached(firstType + '_avatar', 'avatar')) {
+                firstMustLoad.push(this._preloadSingleImage(firstType + '_avatar', firstCustomer.avatarUrl, 'avatar'));
+            }
+            if (firstCustomer.imageUrl && !this.isImageCached(firstType, 'full')) {
+                firstMustLoad.push(this._preloadSingleImage(firstType, firstCustomer.imageUrl, 'full'));
+            }
+        }
+
+        // 第2、3位顾客：并行加载，但不阻塞进入游戏
+        const PRIORITY_OPTIONAL = 3;
+        const optionalTypes = [...new Set(dayQueue.slice(0, PRIORITY_OPTIONAL))].filter(t => t !== firstType);
+        const optionalTasks = [];
+        optionalTypes.forEach(type => {
             const c = CUSTOMERS[type];
             if (!c) return;
-            // 头像优先（体积小、入场必需）
-            if (c.avatarUrl) priorityTasks.push({ cacheKey: type + '_avatar', url: c.avatarUrl, type: 'avatar' });
-            if (c.imageUrl) priorityTasks.push({ cacheKey: type, url: c.imageUrl, type: 'full' });
+            if (c.avatarUrl && !this.isImageCached(type + '_avatar', 'avatar')) {
+                optionalTasks.push(this._preloadSingleImage(type + '_avatar', c.avatarUrl, 'avatar'));
+            }
+            if (c.imageUrl && !this.isImageCached(type, 'full')) {
+                optionalTasks.push(this._preloadSingleImage(type, c.imageUrl, 'full'));
+            }
         });
 
-        const totalPriority = priorityTasks.length || 1;
+        const totalPriority = firstMustLoad.length + optionalTasks.length + 1;
         let loadedCount = 0;
         let lastLineIndex = -1;
         let loadingDone = false;
@@ -2162,8 +2207,12 @@ class UI {
             loadedCount++;
             const progress = Math.round((loadedCount / totalPriority) * 100);
             progressBar.style.width = `${Math.min(progress, 95)}%`;
-            if (loadedCount % 3 === 0) updateLoadLine();
+            if (loadedCount % 2 === 0) updateLoadLine();
         };
+
+        // 绑定计数
+        firstMustLoad.forEach(p => p.then(() => onPriorityLoaded()));
+        optionalTasks.forEach(p => p.then(() => onPriorityLoaded()));
 
         // 添加"直接开始"按钮
         const skipBtn = document.createElement('button');
@@ -2175,16 +2224,20 @@ class UI {
         screen.appendChild(skipBtn);
         _skipBtn = skipBtn;
 
-        // 启动优先图片加载，每张最多等3秒
-        const priorityPromises = priorityTasks.map(task => {
-            const loadP = this._preloadSingleImage(task.cacheKey, task.url, task.type);
-            const timeoutP = new Promise(resolve => setTimeout(() => resolve(false), 3000));
-            return Promise.race([loadP, timeoutP]).then(() => onPriorityLoaded());
+        // 必须条件：第1位顾客图片全部加载完（永不超时，必须等完） + 可选任务最多等2秒
+        const firstReady = Promise.allSettled(firstMustLoad);
+        const optionalWait = Promise.allSettled(optionalTasks).then(() => new Promise(res => setTimeout(res, 500)));
+        const optionalSoft = new Promise(res => setTimeout(res, 2500));
+
+        // 同时让进度条走完最后一步
+        firstReady.then(() => {
+            loadedCount = Math.max(loadedCount, firstMustLoad.length);
+            onPriorityLoaded();
         });
 
-        // 等优先图片加载完即进入游戏（最多等3秒）
-        const maxWait = new Promise(resolve => setTimeout(resolve, 3000));
-        Promise.race([Promise.allSettled(priorityPromises), maxWait]).then(() => finishLoading());
+        // 最终进入游戏：等第1位图片ready，且至少显示1.2秒的加载过渡
+        const minDisplay = new Promise(res => setTimeout(res, 1200));
+        Promise.all([firstReady, minDisplay, Promise.race([optionalWait, optionalSoft])]).then(() => finishLoading());
 
         // 后台异步预加载其余所有顾客图片（不阻塞进入游戏）
         this._backgroundPreloadAllImages();
@@ -4841,78 +4894,75 @@ class UI {
         if (!avatarContainer) return;
         avatarContainer.innerHTML = '';
         avatarContainer.style.position = 'relative';
-
-        const renderFallback = () => {
-            avatarContainer.classList.remove('dialogue-avatar-loading');
-            avatarContainer.innerHTML = `<div class="dialogue-avatar-fallback" style="background:${customer.fallbackColor || '#555'}">${customer.name?.charAt(0) || '?'}</div>`;
-        };
-
-        const finalizeImg = (img) => {
-            avatarContainer.classList.remove('dialogue-avatar-loading');
-            if (img && img.src) {
-                avatarContainer.innerHTML = '';
-                avatarContainer.appendChild(img);
-            }
-        };
+        avatarContainer.classList.remove('dialogue-avatar-loading');
 
         const avatarUrl = customer.avatarUrl || customer.imageUrl;
-        if (!avatarUrl) {
-            renderFallback();
-            return;
-        }
-
         const avatarCacheKey = (customer.avatarUrl ? customer.id + '_avatar' : customer.id);
         const cachedUrl = this._getCachedImageUrl(avatarCacheKey);
 
-        avatarContainer.classList.add('dialogue-avatar-loading');
+        // 已缓存：直接显示图片
+        if (cachedUrl) {
+            const img = document.createElement('img');
+            img.alt = customer.name || '顾客';
+            img.className = 'dialogue-avatar-img';
+            img.src = cachedUrl;
+            avatarContainer.appendChild(img);
+            return;
+        }
+
+        // 未缓存：先显示骨架屏loading，再加载图片，永不显示文字兜底
+        if (!avatarUrl) {
+            avatarContainer.innerHTML = this._skeletonLoaderHTML('small', customer.fallbackColor || '#555');
+            return;
+        }
+
+        avatarContainer.innerHTML = this._skeletonLoaderHTML('small', customer.fallbackColor || '#555');
+
         const img = document.createElement('img');
         img.alt = customer.name || '顾客';
         img.className = 'dialogue-avatar-img';
         img.decoding = 'async';
 
-        let done = false;
-        let timeoutId = null;
-        const finish = (useFallback) => {
-            if (done) return;
-            done = true;
-            if (timeoutId) clearTimeout(timeoutId);
-            if (useFallback) {
-                renderFallback();
-            } else {
-                finalizeImg(img);
-            }
+        let loaded = false;
+        const swap = () => {
+            if (loaded) return;
+            loaded = true;
+            avatarContainer.innerHTML = '';
+            avatarContainer.appendChild(img);
+        };
+        const onFail = () => {
+            if (loaded) return;
+            loaded = true;
+            // 图片加载失败：继续显示骨架屏（不显示难看的首字兜底），并加个轻微暗色提示
+            avatarContainer.innerHTML = this._skeletonLoaderHTML('small', customer.fallbackColor || '#555');
         };
 
-        img.onload = () => finish(false);
+        img.onload = () => swap();
         img.onerror = () => {
-            if (cachedUrl && img.src !== cachedUrl && img.src !== customer.avatarUrl) {
-                // 回退到备用URL重试
+            // 降级尝试：如果是头像URL失败，尝试全身立绘
+            if (customer.avatarUrl && customer.imageUrl && img.src !== customer.imageUrl) {
+                img.src = customer.imageUrl;
                 return;
             }
-            finish(true);
+            onFail();
         };
 
-        img.src = cachedUrl || avatarUrl;
+        img.src = avatarUrl;
 
-        // 容错：浏览器可能对已缓存图片不触发 onload，检查 complete 属性
-        // 同时设置最大超时，防止永久闪烁
+        // 容错轮询：兼容浏览器缓存不触发onload
         const startAt = Date.now();
-        const checkInterval = setInterval(() => {
-            if (done) {
-                clearInterval(checkInterval);
-                return;
-            }
+        const check = setInterval(() => {
+            if (loaded) { clearInterval(check); return; }
             if (img.complete && img.naturalWidth > 0) {
-                clearInterval(checkInterval);
-                finish(false);
+                clearInterval(check);
+                swap();
                 return;
             }
-            // 15 秒兜底：显示真实失败或降级
-            if (Date.now() - startAt > 15000) {
-                clearInterval(checkInterval);
-                finish(true);
+            if (Date.now() - startAt > 12000) {
+                clearInterval(check);
+                onFail();
             }
-        }, 150);
+        }, 200);
     }
 
     // ===== 成就弹窗 =====
